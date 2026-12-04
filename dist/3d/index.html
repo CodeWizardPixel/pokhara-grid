@@ -9,10 +9,10 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=sinr-picker-1">
+  <link rel="stylesheet" href="terrain.css?v=sinr-picker-2">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script defer src="../data/meta.js"></script>
-  <script type="module" src="terrain.js?v=sinr-picker-1"></script>
+  <script type="module" src="terrain.js?v=sinr-picker-2"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -68,17 +68,14 @@
       </section>
 
       <section class="panel-section">
-        <details id="coverage-panel" class="coverage-panel" data-layer="none">
-          <summary class="coverage-summary">
+        <div id="coverage-panel" class="coverage-panel" data-layer="none">
+          <div class="coverage-summary">
             <span class="coverage-title">Карта SINR</span>
             <span class="coverage-selected">
               <span class="coverage-dot" aria-hidden="true"></span>
               <span id="coverage-current">Без карты</span>
             </span>
-            <svg class="coverage-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </summary>
+          </div>
           <fieldset class="coverage-options" aria-label="Диапазон карты SINR">
             <label class="coverage-option">
               <input type="radio" name="coverage-layer" value="" checked disabled>
@@ -100,7 +97,7 @@
               <small>2600 МГц</small>
             </label>
           </fieldset>
-        </details>
+        </div>
       </section>
 
     </aside>
