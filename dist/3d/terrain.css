@@ -175,6 +175,16 @@ body.terrain-page {
 }
 .terrain-legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .terrain-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--swatch); }
+.sinr-scale {
+  display: flex;
+  justify-content: space-between;
+  min-width: 150px;
+  padding-top: 6px;
+  margin-top: 4px;
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  font-variant-numeric: tabular-nums;
+}
 .terrain-tooltip {
   position: absolute;
   transform: translate(-50%, -120%);

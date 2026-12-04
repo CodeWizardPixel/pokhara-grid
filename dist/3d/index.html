@@ -9,10 +9,10 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=models-3d-1">
+  <link rel="stylesheet" href="terrain.css?v=sinr-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script defer src="../data/meta.js"></script>
-  <script type="module" src="terrain.js?v=antenna-hover-1"></script>
+  <script type="module" src="terrain.js?v=sinr-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -40,7 +40,7 @@
         </button>
       </div>
       <div class="terrain-legend" aria-label="Классы местности">
-        <strong id="coverage-legend" hidden role="status" style="color:#ffbe3c"></strong>
+        <strong id="coverage-legend" hidden role="status"></strong>
         <span><i style="--swatch:#976eab"></i>Плотная городская</span>
         <span><i style="--swatch:#857397"></i>Городская</span>
         <span><i style="--swatch:#66728f"></i>Пригородная</span>
@@ -88,7 +88,7 @@
           <p id="building-status" class="terrain-help" role="status"></p>
         </fieldset>
         <p class="terrain-help">Высоты зданий условные, по этажности из раздела 3. Мачты и антенны показаны схематически.</p>
-        <p class="terrain-help">Нажмите цветной блок на мачте. Золотым показаны точки на улице, где антенна видна с высоты 1,5 м в пределах дальности диапазона. Шаг сетки 16 м. Модель учитывает рельеф и крыши, без дифракции и отражений.</p>
+        <p class="terrain-help">Нажмите блок на мачте, чтобы увидеть SINR нисходящего канала на улице. Расчёт учитывает рельеф, крыши и помехи от работающих в этом диапазоне секторов выбранного года. Окно 3 × 3 км, шаг 40 м.</p>
       </section>
 
     </aside>

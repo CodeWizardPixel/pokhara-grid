@@ -1,12 +1,15 @@
-// Paint the selected mask into the existing map texture so it follows the
+// Paint the selected SINR tile into the existing map texture so it follows the
 // same terrain triangles, lighting and vertical exaggeration as the grid.
 export function createCoverage(texture, terrain, legend, render) {
   const map = texture.image;
   const context = map.getContext("2d");
-  let atlas, saved, request = 0;
+  const colors = [[186, 49, 74], [240, 129, 64], [250, 210, 92],
+    [120, 213, 160], [51, 166, 188], [73, 119, 207], [107, 78, 182]];
+  const gradient = "linear-gradient(to right," + colors.map(rgb => "rgb(" + rgb.join(",") + ")").join(",") + ")";
+  let atlas, atlasKey, saved, request = 0;
 
-  async function loadAtlas() {
-    const [meta, image] = await Promise.all(["coverage.json", "coverage.png"].map(async name => {
+  async function loadAtlas(key) {
+    const [meta, image] = await Promise.all(["sinr.json", "sinr-" + key + ".png"].map(async name => {
       const response = await fetch(new URL("./data/" + name, import.meta.url));
       if (!response.ok) throw new Error("Cannot load " + name);
       return name.endsWith(".json") ? response.json() : createImageBitmap(await response.blob());
@@ -14,7 +17,7 @@ export function createCoverage(texture, terrain, legend, render) {
     return { meta, image };
   }
 
-  return async (tower, layer) => {
+  return async (tower, layer, year) => {
     const revision = ++request;
     if (saved) {
       context.putImageData(saved.pixels, saved.x, saved.y);
@@ -24,9 +27,13 @@ export function createCoverage(texture, terrain, legend, render) {
     }
     legend.hidden = !layer;
     if (!layer) return;
-    legend.textContent = layer.name + " · Расчёт покрытия…";
+    legend.textContent = layer.name + " · Загрузка SINR…";
     try {
-      atlas ??= loadAtlas().catch(error => { atlas = null; throw error; });
+      const key = year + "-" + layer.key;
+      if (key !== atlasKey || !atlas) {
+        atlasKey = key;
+        atlas = loadAtlas(key);
+      }
       const { meta, image } = await atlas;
       if (request !== revision) return;
       const index = meta.cells.indexOf(tower.site.cell);
@@ -38,31 +45,48 @@ export function createCoverage(texture, terrain, legend, render) {
       ctx.drawImage(image, index % meta.columns * size, Math.floor(index / meta.columns) * size,
         size, size, 0, 0, size, size);
       const pixels = ctx.getImageData(0, 0, size, size);
-      const bit = { b8: 1, b7: 2, n41: 4 }[layer.key];
-      let any = false;
       for (let i = 0; i < pixels.data.length; i += 4) {
-        const covered = (pixels.data[i] & bit) !== 0;
-        any ||= covered;
-        pixels.data[i] = 255;
-        pixels.data[i+1] = 190;
-        pixels.data[i+2] = 60;
-        pixels.data[i+3] = covered ? 210 : 0;
+        const code = pixels.data[i];
+        if (!code) {
+          pixels.data[i+3] = 0;
+          continue;
+        }
+        const value = (code-1)/10;
+        const low = Math.min(Math.floor(value), colors.length-2);
+        const fraction = value-low;
+        for (let channel = 0; channel < 3; channel++) {
+          pixels.data[i+channel] = colors[low][channel]*(1-fraction) + colors[low+1][channel]*fraction;
+        }
+        pixels.data[i+3] = 220;
       }
       ctx.putImageData(pixels, 0, 0);
       const extent = size * meta.pixelMetres / 1000;
       const width = extent / terrain.width * (map.width-1);
       const height = extent / terrain.depth * (map.height-1);
-      const x = (.5 + tower.group.position.x / terrain.width) * (map.width-1) - width/2;
-      const y = (.5 + tower.group.position.z / terrain.depth) * (map.height-1) - height/2;
+      const [cx, cz] = meta.centres[index];
+      const x = (.5 + cx / terrain.width) * (map.width-1) - width/2;
+      const y = (.5 + cz / terrain.depth) * (map.height-1) - height/2;
       saved = { x: Math.floor(x), y: Math.floor(y) };
       saved.pixels = context.getImageData(saved.x, saved.y, Math.ceil(width)+2, Math.ceil(height)+2);
       context.imageSmoothingEnabled = false;
       context.drawImage(tile, x, y, width, height);
       texture.needsUpdate = true;
-      legend.textContent = layer.name + (any ? " · Покрытие прямой видимости" : " · На сетке нет точек прямого покрытия");
+      legend.textContent = layer.name + " · " + year + " · SINR DL, дБ";
+      const scale = document.createElement("small");
+      scale.className = "sinr-scale";
+      scale.style.backgroundImage = gradient;
+      for (const tick of ["≤ −5", "5", "15", "≥ 25"]) {
+        const label = document.createElement("b");
+        label.textContent = tick;
+        scale.append(label);
+      }
+      legend.append(scale);
       render();
     } catch (error) {
-      if (request === revision) legend.textContent = layer.name + " · Нет расчётных данных";
+      if (request === revision) {
+        atlas = null;
+        legend.textContent = layer.name + " · Нет расчётных данных SINR";
+      }
       console.error(error);
     }
   };
