@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { ReliefCanvas } from "./relief-canvas.js";
 import { createBuildings, terrainProjection } from "./buildings.js";
+import { createCoverage } from "./coverage.js";
 
 const $ = id => document.getElementById(id);
 const surface = $("surface");
@@ -258,6 +259,8 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const buildingStatus = $("building-status");
   let selected = null;
   let selectedTower = null;
+  let selectedLayer = null;
+  const showCoverage = createCoverage(texture, data, $("coverage-legend"), render);
   let mode = "angle";
   let pointerStart = null;
 
@@ -300,6 +303,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     const antennas = NETWORK_LAYERS.filter(({ key }) => site.years["2026"][key] || site.years["2031"][key])
       .map(layer => {
         const mesh = new THREE.Mesh(antennaGeometry, materials[layer.key]);
+        mesh.userData.layer = layer;
         group.add(mesh);
         return { mesh, layer };
       });
@@ -359,7 +363,10 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   function changeNetwork() {
     updateTowers();
     if (selectedTower) {
-      if (selectedTower.group.visible) select(selected, selectedTower);
+      if (selectedTower.group.visible) {
+        const active = selectedTower.antennas.some(a => a.layer === selectedLayer && a.mesh.visible);
+        select(selected, selectedTower, active ? selectedLayer : null);
+      }
       else select(null);
     }
     updateNetworkPanel();
@@ -476,14 +483,16 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     }
   }
 
-  function select(cell, tower = null) {
+  function select(cell, tower = null, layer = null) {
     selected = cell;
     selectedTower = cell ? tower : null;
+    selectedLayer = layer;
+    void showCoverage(selectedTower, selectedLayer);
     tooltip.hidden = !cell;
     if (cell) tooltip.textContent = "Ячейка " + cell.id;
     if (selectedTower) {
       const { site } = tower;
-      const layers = NETWORK_LAYERS.filter(({ key }) => site.years[network.year][key]).map(({ name }) => name);
+      const layers = layer ? [layer.name] : NETWORK_LAYERS.filter(({ key }) => site.years[network.year][key]).map(({ name }) => name);
       tooltip.textContent = "Площадка · ячейка " + cell.id + " · " + network.year + "\n"
         + layers.join(" / ") + "\n" + data.classes[cell.classId].name + "\n"
         + site.lat.toFixed(5) + "° с. ш., " + site.lon.toFixed(5) + "° в. д.";
@@ -540,8 +549,9 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     const tower = stationHit && (!hit || stationHit.distance <= hit.distance)
       ? stationHit.object.userData.tower : null;
     const cell = tower?.cell || (hit && atPoint(hit.point.x, hit.point.z));
-    if (cell?.id === selected?.id && tower === selectedTower) select(null);
-    else select(cell || null, tower);
+    const layer = tower && stationHit.object.userData.layer || null;
+    if (cell?.id === selected?.id && tower === selectedTower && layer === selectedLayer) select(null);
+    else select(cell || null, tower, layer);
   });
 
   controls.addEventListener("change", render);
