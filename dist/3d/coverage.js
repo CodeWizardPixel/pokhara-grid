@@ -29,26 +29,18 @@ export function createCoverage(texture, terrain, legend, render) {
     if (!layer) return;
     legend.textContent = layer.name + " · Загрузка SINR…";
     try {
-      const key = (tower ? "" : "full-") + year + "-" + layer.key;
+      const key = "full-" + year + "-" + layer.key;
       if (key !== atlasKey || !atlas) {
         atlasKey = key;
         atlas = loadAtlas(key);
       }
       const { meta, image } = await atlas;
       if (request !== revision) return;
-      const index = tower ? meta.cells.indexOf(tower.site.cell) : -1;
-      if (tower && index < 0) throw new Error("Missing coverage tile");
-      const size = meta.tile;
       const tile = document.createElement("canvas");
-      tile.width = tower ? size : image.width;
-      tile.height = tower ? size : image.height;
+      tile.width = image.width;
+      tile.height = image.height;
       const ctx = tile.getContext("2d");
-      if (tower) {
-        ctx.drawImage(image, index % meta.columns * size, Math.floor(index / meta.columns) * size,
-          size, size, 0, 0, size, size);
-      } else {
-        ctx.drawImage(image, 0, 0);
-      }
+      ctx.drawImage(image, 0, 0);
       const pixels = ctx.getImageData(0, 0, tile.width, tile.height);
       for (let i = 0; i < pixels.data.length; i += 4) {
         const code = pixels.data[i];
@@ -65,33 +57,35 @@ export function createCoverage(texture, terrain, legend, render) {
         pixels.data[i+3] = 220;
       }
       ctx.putImageData(pixels, 0, 0);
-      const extent = size * meta.pixelMetres / 1000;
-      const [west, north] = tower
-        ? meta.centres[index].map(value => value - extent/2) : meta.fullOrigin;
+      const [west, north] = meta.fullOrigin;
       const pxPerKmX = (map.width - 1) / terrain.width;
       const pxPerKmZ = (map.height - 1) / terrain.depth;
       const x = (map.width - 1)/2 + west * pxPerKmX;
       const y = (map.height - 1)/2 + north * pxPerKmZ;
       const width = tile.width * meta.pixelMetres / 1000 * pxPerKmX;
       const height = tile.height * meta.pixelMetres / 1000 * pxPerKmZ;
-      saved = { x: Math.floor(x), y: Math.floor(y) };
-      saved.pixels = context.getImageData(saved.x, saved.y, Math.ceil(width)+2, Math.ceil(height)+2);
-      // The grid centre can differ from the mast by half a cell in each axis.
-      // Reserve that margin to keep the entire disc inside the sampled tile.
-      const radius = (size - 1) * meta.pixelMetres / 2000;
+      const selectedRadiusKm = 3;
+      const centreX = (map.width - 1)/2 + (tower?.group.position.x ?? 0) * pxPerKmX;
+      const centreY = (map.height - 1)/2 + (tower?.group.position.z ?? 0) * pxPerKmZ;
+      const radiusX = selectedRadiusKm * pxPerKmX;
+      const radiusY = selectedRadiusKm * pxPerKmZ;
+      saved = tower
+        ? { x: Math.floor(centreX - radiusX) - 1, y: Math.floor(centreY - radiusY) - 1 }
+        : { x: Math.floor(x), y: Math.floor(y) };
+      saved.pixels = context.getImageData(saved.x, saved.y,
+        tower ? Math.ceil(2 * radiusX) + 3 : Math.ceil(width) + 2,
+        tower ? Math.ceil(2 * radiusY) + 3 : Math.ceil(height) + 2);
       context.save();
       if (tower) {
         const clip = new Path2D();
-        clip.ellipse((map.width - 1)/2 + tower.group.position.x * pxPerKmX,
-          (map.height - 1)/2 + tower.group.position.z * pxPerKmZ,
-          radius * pxPerKmX, radius * pxPerKmZ, 0, 0, 2 * Math.PI);
+        clip.ellipse(centreX, centreY, radiusX, radiusY, 0, 0, 2 * Math.PI);
         context.clip(clip);
       }
       context.imageSmoothingEnabled = false;
       context.drawImage(tile, x, y, width, height);
       context.restore();
       texture.needsUpdate = true;
-      legend.textContent = layer.name + " · " + year + (tower ? "" : " · Весь слой") + " · SINR DL, дБ";
+      legend.textContent = layer.name + " · " + year + (tower ? " · вокруг радиоблока, радиус 3 км" : " · Весь слой") + " · SINR сети DL, дБ";
       const scale = document.createElement("small");
       scale.className = "sinr-scale";
       scale.style.backgroundImage = gradient;
