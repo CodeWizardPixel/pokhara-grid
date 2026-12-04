@@ -186,6 +186,8 @@ def main():
         "cells": cells,
     }
     (output / "terrain.json").write_text(json.dumps(metadata, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    projection = {"center": (centre / WORLD_SIZE).tolist(), "kmPerWorld": km_per_pixel * WORLD_SIZE}
+    (output / "projection.json").write_text(json.dumps(projection) + "\n", encoding="utf-8")
     for class_id, info in CLASSES.items():
         area = sum(cell["area"] for cell in cells if cell["classId"] == class_id)
         print(f"{info['name']}: {area:.4f} км²")

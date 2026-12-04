@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { ReliefCanvas } from "./relief-canvas.js";
+import { createBuildings, terrainProjection } from "./buildings.js";
 
 const $ = id => document.getElementById(id);
 const surface = $("surface");
@@ -46,9 +47,9 @@ async function asset(path, format) {
 }
 
 const NETWORK_LAYERS = [
-  { key: "b8", name: "LTE B8", color: 0xa5b1cb, offset: [-0.075, 0] },
-  { key: "b7", name: "LTE B7", color: 0x976eab, offset: [0.075, 0] },
-  { key: "n41", name: "NR n41", color: 0xe1e6ed, offset: [0, 0.075] },
+  { key: "b8", name: "LTE B8", color: 0xa5b1cb },
+  { key: "b7", name: "LTE B7", color: 0x976eab },
+  { key: "n41", name: "NR n41", color: 0xe1e6ed },
 ];
 
 function parseNetworkSites(csv) {
@@ -207,7 +208,7 @@ function createTerrain(data, elevations, texture) {
   return terrain;
 }
 
-function initialise(data, heights, texture, siteCsv, networkSummary) {
+function initialise(data, heights, texture, siteCsv, networkSummary, projection) {
   const decoder = new DataView(heights);
   if (decoder.byteLength !== data.columns * data.rows * 2) throw new Error("Invalid elevation data");
   const elevations = new Int16Array(data.columns * data.rows);
@@ -240,7 +241,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   const camera = new THREE.OrthographicCamera(-28, 28, 21, -21, 0.1, 220);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.minZoom = 0.35;
-  controls.maxZoom = 14;
+  controls.maxZoom = 32;
   controls.maxPolarAngle = Math.PI * .44;
   controls.screenSpacePanning = false;
   controls.rotateSpeed = .75;
@@ -252,7 +253,11 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   const tooltip = $("map-tooltip");
   const selectionLine = new THREE.LineBasicMaterial({ color: 0xa5b1cb, depthTest: true });
   const exaggeration = 1.7;
+  const project = terrainProjection(projection);
+  const buildingToggle = $("layer-buildings");
+  const buildingStatus = $("building-status");
   let selected = null;
+  let selectedTower = null;
   let mode = "angle";
   let pointerStart = null;
 
@@ -262,41 +267,56 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     const c = Math.floor(col), r = Math.floor(row);
     const dc = col - c, dr = row - r;
     const i = r * data.columns + c;
-    const north = elevations[i] * (1 - dc) + elevations[i + 1] * dc;
-    const south = elevations[i + data.columns] * (1 - dc) + elevations[i + data.columns + 1] * dc;
-    return north * (1 - dr) + south * dr;
+    // Sample the same two triangles as PlaneGeometry, including its diagonal.
+    const nw = elevations[i], ne = elevations[i + 1];
+    const sw = elevations[i + data.columns], se = elevations[i + data.columns + 1];
+    return dc + dr <= 1
+      ? nw + (ne - nw) * dc + (sw - nw) * dr
+      : se + (sw - se) * (1 - dc) + (ne - se) * (1 - dr);
   }
 
   const surfaceHeight = (x, z) => (elevationAt(x, z) - data.baseElevation) / 1000 * exaggeration;
 
 
-  // Position site markers using the numbered cells shared with IT_Lab3.
   const networkSites = parseNetworkSites(siteCsv);
   const network = { year: "2026", enabled: new Set(NETWORK_LAYERS.map(layer => layer.key)) };
-  const geometry = new THREE.SphereGeometry(.095, 10, 8);
+  const mastGeometry = new THREE.CylinderGeometry(.018, .075, .57, 4);
+  const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x8090a9 });
+  const antennaGeometry = new THREE.BoxGeometry(.126, .078, .094);
   const materials = Object.fromEntries(NETWORK_LAYERS.map(layer => [
     layer.key, new THREE.MeshStandardMaterial({ color: layer.color, roughness: .48 }),
   ]));
-  const siteMarkers = [];
+  const towers = [];
   const unmapped = [];
   for (const site of networkSites) {
     const cell = cells.get(site.cell);
     if (!cell) { unmapped.push(site.cell); continue; }
-    const [x, z] = cell.center;
-    for (const layer of NETWORK_LAYERS) {
-      if (!site.years["2026"][layer.key] && !site.years["2031"][layer.key]) continue;
-      const mesh = new THREE.Mesh(geometry, materials[layer.key]);
-      mesh.position.set(x + layer.offset[0], surfaceHeight(x, z) + .13, z + layer.offset[1]);
-      mesh.userData.cell = cell;
-      scene.add(mesh);
-      siteMarkers.push({ mesh, site, x, z, layer });
-    }
+    const [x, z] = project(site.lon, site.lat);
+    const group = new THREE.Group();
+    group.position.set(x, surfaceHeight(x, z), z);
+    const mast = new THREE.Mesh(mastGeometry, mastMaterial);
+    mast.position.y = .282;
+    group.add(mast);
+    const antennas = NETWORK_LAYERS.filter(({ key }) => site.years["2026"][key] || site.years["2031"][key])
+      .map(layer => {
+        const mesh = new THREE.Mesh(antennaGeometry, materials[layer.key]);
+        group.add(mesh);
+        return { mesh, layer };
+      });
+    const tower = { group, antennas, cell, site };
+    for (const part of group.children) part.userData.tower = tower;
+    scene.add(group);
+    towers.push(tower);
   }
 
-  function updateSiteMarkers() {
-    for (const item of siteMarkers) {
-      item.mesh.visible = network.enabled.has(item.layer.key) && item.site.years[network.year][item.layer.key];
-      item.mesh.position.y = surfaceHeight(item.x, item.z) + .13;
+  function updateTowers() {
+    for (const tower of towers) {
+      let level = 0;
+      for (const { mesh, layer } of tower.antennas) {
+        mesh.visible = network.enabled.has(layer.key) && tower.site.years[network.year][layer.key];
+        if (mesh.visible) mesh.position.y = .535 - .088 * level++;
+      }
+      tower.group.visible = level > 0;
     }
   }
 
@@ -310,9 +330,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     for (const year of ["2026", "2031"]) {
       $("network-" + year).setAttribute("aria-pressed", year === network.year ? "true" : "false");
     }
-    const visible = networkSites.filter(site =>
-      NETWORK_LAYERS.some(layer => network.enabled.has(layer.key) && site.years[network.year][layer.key])
-    ).length;
+    const visible = gl ? towers.filter(tower => tower.group.visible).length : 0;
     $("sites-visible").textContent = number(visible);
     $("sites-total").textContent = number(summary.physical_sites);
     $("network-capacity").textContent = number(summary.nominal_mbps / 1000, 2) + " Гбит/с";
@@ -327,7 +345,8 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     const status = $("network-status");
     status.classList.toggle("is-empty", visible === 0);
     status.classList.toggle("is-error", unmapped.length > 0 || !consistent);
-    status.textContent = unmapped.length
+    status.textContent = !gl ? "Для 3D-моделей требуется WebGL 2."
+      : unmapped.length
       ? "Не найдены ячейки для " + unmapped.length + " площадок."
       : !consistent
         ? "Число площадок не совпадает с исходной сводкой. Проверьте выгрузку."
@@ -338,7 +357,11 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   }
 
   function changeNetwork() {
-    updateSiteMarkers();
+    updateTowers();
+    if (selectedTower) {
+      if (selectedTower.group.visible) select(selected, selectedTower);
+      else select(null);
+    }
     updateNetworkPanel();
     render();
   }
@@ -364,20 +387,30 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     requestAnimationFrame(drawFrame);
   }
 
+  const updateBuildings = gl && window.PokharaMeta
+    ? createBuildings(scene, data.cells, window.PokharaMeta, project, surfaceHeight, atPoint, render, buildingStatus)
+    : null;
+  buildingToggle.addEventListener("change", render);
+
   function drawFrame() {
     renderPending = false;
-    for (const item of siteMarkers) {
-      if (item.mesh.visible) item.mesh.scale.setScalar(1 / Math.sqrt(Math.max(1, camera.zoom)));
+    const towerScale = Math.max(.17, 1 / Math.max(1, camera.zoom));
+    for (const tower of towers) {
+      if (tower.group.visible) tower.group.scale.setScalar(towerScale);
     }
+    updateBuildings?.(camera, controls.target, buildingToggle.checked);
     renderer.render(scene, camera);
     $("north-arrow").style.transform = "rotate(" + (controls.getAzimuthalAngle() * 180 / Math.PI) + "deg)";
     if (!selected) return;
-    const [x, z] = selected.center;
-    const position = new THREE.Vector3(x, surfaceHeight(x, z) + .12, z).project(camera);
-    const visible = Math.abs(position.x) < .96 && Math.abs(position.y) < .88;
+    const [x, z] = selectedTower
+      ? [selectedTower.group.position.x, selectedTower.group.position.z] : selected.center;
+    const position = new THREE.Vector3(x, surfaceHeight(x, z) + (selectedTower ? .59 * towerScale : .12), z).project(camera);
+    const visible = Math.abs(position.x) < .98 && Math.abs(position.y) < .96;
     tooltip.hidden = !visible;
     if (visible) {
-      tooltip.style.left = (position.x / 2 + .5) * 100 + "%";
+      const halfWidth = tooltip.offsetWidth / 2;
+      const left = (position.x / 2 + .5) * surface.clientWidth;
+      tooltip.style.left = THREE.MathUtils.clamp(left, halfWidth, surface.clientWidth - halfWidth) + "px";
       tooltip.style.top = (-position.y / 2 + .5) * 100 + "%";
     }
   }
@@ -443,10 +476,18 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     }
   }
 
-  function select(cell) {
+  function select(cell, tower = null) {
     selected = cell;
+    selectedTower = cell ? tower : null;
     tooltip.hidden = !cell;
     if (cell) tooltip.textContent = "Ячейка " + cell.id;
+    if (selectedTower) {
+      const { site } = tower;
+      const layers = NETWORK_LAYERS.filter(({ key }) => site.years[network.year][key]).map(({ name }) => name);
+      tooltip.textContent = "Площадка · ячейка " + cell.id + " · " + network.year + "\n"
+        + layers.join(" / ") + "\n" + data.classes[cell.classId].name + "\n"
+        + site.lat.toFixed(5) + "° с. ш., " + site.lon.toFixed(5) + "° в. д.";
+    }
     drawSelection();
     render();
   }
@@ -464,6 +505,19 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   $("view-top").addEventListener("click", () => setView("top"));
   $("zoom-in").addEventListener("click", () => zoom(1.3));
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
+  $("view-buildings").addEventListener("click", () => {
+    const city = data.cells.reduce((best, cell) => cell.far > best.far ? cell : best);
+    const [x, z] = city.center;
+    buildingToggle.checked = true;
+    setView("angle");
+    const offset = new THREE.Vector3(23, 33, 46);
+    controls.target.set(x, surfaceHeight(x, z), z);
+    camera.position.copy(controls.target).add(offset);
+    camera.zoom = 18;
+    camera.updateProjectionMatrix();
+    controls.update();
+    render();
+  });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   renderer.domElement.addEventListener("pointerdown", event => {
@@ -480,12 +534,14 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     terrain.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObject(terrain, false)[0];
-    const visibleMarkers = siteMarkers.filter(item => item.mesh.visible).map(item => item.mesh);
-    const stationHit = raycaster.intersectObjects(visibleMarkers, false)[0];
-    const cell = stationHit && (!hit || stationHit.distance <= hit.distance + .18)
-      ? stationHit.object.userData.cell
-      : hit && atPoint(hit.point.x, hit.point.z);
-    select(cell?.id === selected?.id ? null : cell || null);
+    const visibleParts = gl ? towers.filter(tower => tower.group.visible)
+      .flatMap(tower => tower.group.children.filter(part => part.visible)) : [];
+    const stationHit = raycaster.intersectObjects(visibleParts, false)[0];
+    const tower = stationHit && (!hit || stationHit.distance <= hit.distance)
+      ? stationHit.object.userData.tower : null;
+    const cell = tower?.cell || (hit && atPoint(hit.point.x, hit.point.z));
+    if (cell?.id === selected?.id && tower === selectedTower) select(null);
+    else select(cell || null, tower);
   });
 
   controls.addEventListener("change", render);
@@ -494,8 +550,11 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   resize();
   setView("angle");
   changeNetwork();
-  if (!gl) $("network-status").textContent = "Для отображения станций требуется WebGL.";
   for (const element of document.querySelectorAll(".terrain-page [disabled]")) element.disabled = false;
+  if (!updateBuildings) {
+    buildingToggle.disabled = $("view-buildings").disabled = true;
+    buildingStatus.textContent = gl ? "Не загрузился список контуров." : "Для 3D-застройки требуется WebGL 2.";
+  }
   message.hidden = true;
 
   renderer.domElement.addEventListener("webglcontextlost", () => {
@@ -505,14 +564,15 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
 }
 
 try {
-  const [data, heights, texture, siteCsv, summary] = await Promise.all([
+  const [data, heights, texture, siteCsv, summary, projection] = await Promise.all([
     asset("./data/terrain.json", "json"),
     asset("./data/heights.bin", "arrayBuffer"),
     new THREE.TextureLoader().loadAsync("./data/classes.png"),
     asset("./data/sites.csv", "text"),
     asset("./data/summary.json", "json"),
+    asset("./data/projection.json", "json"),
   ]);
-  initialise(data, heights, texture, siteCsv, summary);
+  initialise(data, heights, texture, siteCsv, summary, projection);
 } catch (error) {
   console.error(error);
   const fallback = document.createElement("img");
