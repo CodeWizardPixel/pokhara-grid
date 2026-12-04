@@ -9,10 +9,10 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=full-sinr-1">
+  <link rel="stylesheet" href="terrain.css?v=layers-always-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script defer src="../data/meta.js"></script>
-  <script type="module" src="terrain.js?v=full-sinr-1"></script>
+  <script type="module" src="terrain.js?v=layers-always-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -55,9 +55,9 @@
         </div>
         <fieldset class="network-layers">
           <legend>Слои базовых станций · установок</legend>
-          <label><input id="layer-b8" type="checkbox" checked><i style="--site-color:#a5b1cb"></i><span>А · LTE B8</span><strong id="count-b8">—</strong></label>
-          <label><input id="layer-b7" type="checkbox" checked><i style="--site-color:#976eab"></i><span>Б · LTE B7</span><strong id="count-b7">—</strong></label>
-          <label><input id="layer-n41" type="checkbox" checked><i style="--site-color:#e1e6ed"></i><span>В · NR n41</span><strong id="count-n41">—</strong></label>
+          <div><i style="--site-color:#a5b1cb"></i><span>А · LTE B8</span><strong id="count-b8">—</strong></div>
+          <div><i style="--site-color:#976eab"></i><span>Б · LTE B7</span><strong id="count-b7">—</strong></div>
+          <div><i style="--site-color:#e1e6ed"></i><span>В · NR n41</span><strong id="count-n41">—</strong></div>
         </fieldset>
         <dl class="network-metrics">
           <div><dt>Показано площадок</dt><dd id="sites-visible">—</dd></div>
