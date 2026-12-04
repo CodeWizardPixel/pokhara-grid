@@ -78,6 +78,47 @@ function makeCellIndex(cells) {
   );
 }
 
+// Display palette only. The original classification and source texture are unchanged.
+const TERRAIN_PALETTE = {
+  "#ffffff": "#090c10",
+  "#c23959": "#976eab", // dense urban
+  "#bc6bce": "#857397", // urban
+  "#df8739": "#66728f", // suburban
+  "#66968a": "#3c465c", // open
+  "#1e483f": "#1b2331", // grid
+  "#214b42": "#a5b1cb", // municipality outline
+};
+
+function recolorTerrainTexture(texture, data) {
+  const image = texture.image;
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new Error("Cannot process terrain texture");
+  context.drawImage(image, 0, 0);
+  const buffer = context.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = new Uint32Array(buffer.data.buffer);
+  // Canvas RGBA is byte-ordered; matching as a 32-bit integer avoids per-pixel strings.
+  const pack = hex => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >>> 16)) >>> 0;
+  };
+  const lookup = new Map(Object.entries(TERRAIN_PALETTE).map(
+    ([source, target]) => [pack(source), pack(target)]
+  ));
+  for (let i = 0; i < pixels.length; i++) {
+    const target = lookup.get(pixels[i]);
+    if (target !== undefined) pixels[i] = target;
+  }
+  context.putImageData(buffer, 0, 0);
+  texture.image = canvas;
+  texture.needsUpdate = true;
+  for (const info of Object.values(data.classes)) {
+    info.color = TERRAIN_PALETTE[info.color.toLowerCase()] ?? info.color;
+  }
+}
+
 function createTerrain(data, elevations, texture) {
   const geometry = new THREE.PlaneGeometry(data.width, data.depth, data.columns - 1, data.rows - 1);
   geometry.rotateX(-Math.PI / 2);
@@ -112,6 +153,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   for (let i = 0; i < elevations.length; i++) elevations[i] = decoder.getInt16(2 * i, true);
 
   texture.colorSpace = THREE.SRGBColorSpace;
+  recolorTerrainTexture(texture, data);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x090c10);
