@@ -282,7 +282,7 @@ body.terrain-page {
   color: var(--primary);
   font-size: .83rem;
 }
-.network-layers label {
+.network-layers div {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -293,16 +293,6 @@ body.terrain-page {
   border-radius: 6px;
   color: var(--text);
   font-size: .91rem;
-  cursor: pointer;
-  transition: background .16s ease;
-}
-.network-layers label:hover { background: var(--surface-strong); }
-.network-layers input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 .network-layers i {
   display: block;
@@ -314,8 +304,6 @@ body.terrain-page {
 }
 .network-layers span { flex: 1; }
 .network-layers strong { color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; }
-.network-layers label.is-inactive { color: var(--primary); }
-.network-layers label.is-inactive i { opacity: .55; }
 
 .network-metrics {
   display: grid;
@@ -429,7 +417,7 @@ body.terrain-page {
   .network-metrics dt { max-width: 65%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .terrain-page button, .network-layers label, .terrain-layout, .terrain-panel, .panel-toggle, .panel-toggle svg { transition: none; }
+  .terrain-page button, .terrain-layout, .terrain-panel, .panel-toggle, .panel-toggle svg { transition: none; }
   .terrain-page button:hover, .terrain-page button:active { transform: none; }
 }
 
