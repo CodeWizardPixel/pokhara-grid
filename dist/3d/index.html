@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-type="software">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#152b27">
-  <meta name="description" content="Трёхмерный рельеф Покхары с расчётными ячейками и уточнёнными классами застройки.">
-  <title>Покхара · 3D-карта рельефа</title>
+  <meta name="theme-color" content="#192521">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
+  <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="terrain.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -15,20 +17,18 @@
   <header class="top">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
-      <div><h1>Покхара</h1><p>Рельеф и застройка · ЛР № 3</p></div>
+      <div><h1>Покхара <span class="brand-separator">/</span> радиопланирование</h1><p>LTE + 5G NR · лабораторная работа № 3</p></div>
     </div>
-    <nav class="map-versions" aria-label="Версии карты">
-      <a href="../">Версия 1</a>
-      <a href="./" aria-current="page">Версия 2 · 3D</a>
-    </nav>
+    <div class="top-meta" aria-label="Режим карты"><span class="top-meta-dot" aria-hidden="true"></span>Интерактивная 3D-карта</div>
   </header>
 
   <main class="terrain-layout">
     <section class="terrain-stage" aria-label="Трёхмерная карта муниципалитета">
       <div id="surface" class="surface" aria-label="Рельеф Покхары с сеткой ячеек"></div>
       <div class="map-heading">
-        <h2>Сеть Покхары · 3D</h2>
-        <p>Расчётные станции LTE / 5G NR и рельеф</p>
+        <span class="map-kicker">Вариант 09 · Непал</span>
+        <h2>Сводный план сети</h2>
+        <p>Размещение базовых станций на рельефе Покхары</p>
       </div>
       <div id="map-message" class="terrain-message" role="status">Загружаю рельеф…</div>
       <div id="map-tooltip" class="terrain-tooltip" hidden></div>
@@ -53,22 +53,9 @@
     </section>
 
     <aside class="terrain-panel" aria-label="Управление отображением и данные ячейки">
-      <section class="panel-section">
-        <h2>Отображение</h2>
-        <p class="terrain-help">Перетаскивай карту для вращения. Колесо или щипок меняют масштаб.</p>
-        <div class="view-options" aria-label="Вид карты">
-          <button id="view-angle" type="button" aria-pressed="true" disabled>Под углом</button>
-          <button id="view-top" type="button" aria-pressed="false" disabled>Сверху</button>
-        </div>
-        <label class="height-control">
-          <span>Масштаб высот</span><output id="height-value" for="height-scale">×1,7</output>
-          <input id="height-scale" type="range" min="1" max="3" value="1.7" step="0.1" disabled>
-        </label>
-      </section>
-
       <section class="panel-section network-section" aria-label="Расчётное размещение базовых станций">
         <h2>План сети</h2>
-        <p class="network-provisional">Предварительные данные IT_Lab3</p>
+        <p class="network-provisional">Предварительная выгрузка IT_Lab3</p>
         <div class="view-options network-years" role="group" aria-label="Год планирования">
           <button type="button" id="network-2026" aria-pressed="true">2026</button>
           <button type="button" id="network-2031" aria-pressed="false">2031</button>
@@ -89,6 +76,19 @@
       </section>
 
       <section class="panel-section">
+        <h2>Отображение</h2>
+        <p class="terrain-help">Перетащите карту для вращения. Масштаб меняется колесом или жестом.</p>
+        <div class="view-options" aria-label="Вид карты">
+          <button id="view-angle" type="button" aria-pressed="true" disabled>Под углом</button>
+          <button id="view-top" type="button" aria-pressed="false" disabled>Сверху</button>
+        </div>
+        <label class="height-control">
+          <span>Масштаб высот</span><output id="height-value" for="height-scale">×1,7</output>
+          <input id="height-scale" type="range" min="1" max="3" value="1.7" step="0.1" disabled>
+        </label>
+      </section>
+
+      <section class="panel-section">
         <h2>Ячейка</h2>
         <form id="cell-search" class="cell-search">
           <label for="cell-number">Номер ячейки</label>
@@ -97,7 +97,7 @@
             <button id="find-cell" type="submit" disabled>Найти</button>
           </div>
         </form>
-        <p id="cell-hint" class="terrain-help">Нажми на квадрат, чтобы увидеть его класс, BCR и FAR.</p>
+        <p id="cell-hint" class="terrain-help">Выберите площадку или ячейку на карте.</p>
         <article id="cell-details" class="terrain-details" aria-live="polite" hidden>
           <div class="selected-heading"><h3 id="selected-title"></h3><button id="clear-cell" type="button" aria-label="Снять выделение" title="Снять выделение">×</button></div>
           <p class="selected-class" id="selected-class"></p>
