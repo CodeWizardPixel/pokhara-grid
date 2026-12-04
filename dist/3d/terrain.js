@@ -5,7 +5,6 @@ import { ReliefCanvas } from "./relief-canvas.js";
 const $ = id => document.getElementById(id);
 const surface = $("surface");
 const message = $("map-message");
-const audited = new Set([905, 906, 941, 1097, 1439]);
 const panelToggle = $("panel-toggle");
 const networkPanel = $("network-panel");
 const mobileLayout = window.matchMedia("(max-width: 700px)");
@@ -273,7 +272,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
 
   // Position site markers using the numbered cells shared with IT_Lab3.
   const networkSites = parseNetworkSites(siteCsv);
-  const networkIndex = new Map(networkSites.map(site => [site.cell, site]));
   const network = { year: "2026", enabled: new Set(NETWORK_LAYERS.map(layer => layer.key)) };
   const geometry = new THREE.SphereGeometry(.095, 10, 8);
   const materials = Object.fromEntries(NETWORK_LAYERS.map(layer => [
@@ -337,15 +335,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
           ? "Площадки не отображаются. Включите хотя бы один слой сети."
           : "Источник: IT_Lab3/part8/results. План предварительный.";
 
-    const station = selected && networkIndex.get(selected.id);
-    const stationAvailable = station && NETWORK_LAYERS.some(layer => station.years[network.year][layer.key]);
-    $("selected-station").hidden = !stationAvailable;
-    if (stationAvailable) {
-      $("station-layers").textContent = "Слои " + network.year + ": " +
-        NETWORK_LAYERS.filter(layer => station.years[network.year][layer.key]).map(layer => layer.name).join(", ");
-      $("station-coordinates").textContent =
-        number(station.lat, 5) + "° с. ш., " + number(station.lon, 5) + "° в. д.";
-    }
   }
 
   function changeNetwork() {
@@ -456,26 +445,9 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
 
   function select(cell) {
     selected = cell;
-    $("cell-details").hidden = !cell;
-    $("cell-hint").hidden = !!cell;
     tooltip.hidden = !cell;
-    if (cell) {
-      const category = data.classes[cell.classId];
-      $("selected-title").textContent = tooltip.textContent = "Ячейка " + cell.id;
-      $("selected-class").textContent = category.name;
-      $("selected-class").style.setProperty("--swatch", category.color);
-      $("selected-bcr").textContent = (audited.has(cell.id) ? "≈" : "") + number(cell.bcr * 100, 2) + " %";
-      $("selected-far").textContent = (audited.has(cell.id) ? "≈" : "") + number(cell.far, 4);
-      $("selected-elevation").textContent = number(elevationAt(...cell.center)) + " м";
-      $("selected-area").textContent = number(cell.area, 3) + " км²";
-      const note = $("selected-note");
-      note.hidden = !audited.has(cell.id);
-      note.textContent = cell.id === 906
-        ? "Пограничная ячейка. В таблице 17 принята как пригородная."
-        : "BCR и FAR уточнены по спутниковому снимку.";
-    }
+    if (cell) tooltip.textContent = "Ячейка " + cell.id;
     drawSelection();
-    updateNetworkPanel();
     render();
   }
 
@@ -486,28 +458,12 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     render();
   }
 
-  function focusCell(cell) {
-    const [x, z] = cell.center;
-    const target = new THREE.Vector3(x, surfaceHeight(x, z), z);
-    camera.position.add(target.clone().sub(controls.target));
-    controls.target.copy(target);
-    zoom(Math.max(1, 4.5 / camera.zoom));
-    select(cell);
-  }
-
   $("north").addEventListener("click", () => setView("top"));
   $("reset-view").addEventListener("click", () => setView(mode));
   $("view-angle").addEventListener("click", () => setView("angle"));
   $("view-top").addEventListener("click", () => setView("top"));
   $("zoom-in").addEventListener("click", () => zoom(1.3));
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
-  $("clear-cell").addEventListener("click", () => select(null));
-  $("cell-search").addEventListener("submit", event => {
-    event.preventDefault();
-    const cell = cells.get(Number($("cell-number").value));
-    if (cell) focusCell(cell);
-  });
-
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   renderer.domElement.addEventListener("pointerdown", event => {
@@ -539,8 +495,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   setView("angle");
   changeNetwork();
   if (!gl) $("network-status").textContent = "Для отображения станций требуется WebGL.";
-  $("grid-total").textContent = number(cells.size) + " ячеек";
-  $("area-total").textContent = number(data.area, 2) + " км²";
   for (const element of document.querySelectorAll(".terrain-page [disabled]")) element.disabled = false;
   message.hidden = true;
 
