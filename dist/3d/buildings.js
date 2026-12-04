@@ -157,5 +157,9 @@ export function createBuildings(scene, cells, manifest, project, surfaceHeight, 
       : nearby.some(block => !cached.has(block)) ? "Загружаются контуры зданий…"
       : nearby.length ? "" : "В этой области нет контуров зданий.";
     if (status.textContent !== text) status.textContent = text;
+    return nearby.some(block => {
+      const mesh = cached.get(block);
+      return mesh && mesh.geometry.attributes.position.count > 0 && frustum.intersectsObject(mesh);
+    });
   };
 }

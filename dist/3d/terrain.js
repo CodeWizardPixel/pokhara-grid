@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { ReliefCanvas } from "./relief-canvas.js";
-import { createBuildings, terrainProjection } from "./buildings.js";
+import { createBuildings, terrainProjection } from "./buildings.js?v=building-visibility-1";
 import { createCoverage } from "./coverage.js?v=sinr-circle-1";
 
 const $ = id => document.getElementById(id);
@@ -285,7 +285,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const network = { year: "2026", enabled: new Set(NETWORK_LAYERS.map(layer => layer.key)) };
   const mastGeometry = new THREE.CylinderGeometry(.018, .075, .57, 4);
   const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x8090a9 });
-  const antennaGeometry = new THREE.BoxGeometry(.126, .078, .094);
+  const antennaGeometry = new THREE.BoxGeometry(.189, .117, .141);
   const mastEdges = new THREE.EdgesGeometry(mastGeometry);
   const antennaEdges = new THREE.EdgesGeometry(antennaGeometry);
   const towerLine = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .78, depthWrite: false });
@@ -328,7 +328,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
       let level = 0;
       for (const { mesh, layer } of tower.antennas) {
         mesh.visible = network.enabled.has(layer.key) && tower.site.years[network.year][layer.key];
-        if (mesh.visible) mesh.position.y = .535 - .088 * level++;
+        if (mesh.visible) mesh.position.y = .535 - .13 * level++;
       }
       tower.group.visible = level > 0;
     }
@@ -418,7 +418,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
       if (tower.group.visible) tower.group.scale.setScalar(towerScale);
     }
     updateAntennaHover();
-    updateBuildings?.(camera, controls.target, buildingToggle.checked);
+    towerLine.visible = updateBuildings?.(camera, controls.target, buildingToggle.checked) ?? false;
     renderer.render(scene, camera);
     $("north-arrow").style.transform = "rotate(" + (controls.getAzimuthalAngle() * 180 / Math.PI) + "deg)";
     if (!selected) return;
