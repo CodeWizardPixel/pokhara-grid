@@ -86,6 +86,7 @@ def build(source):
     atlases = {(year, key): Image.new("L", atlas_size) for year in years for key in RADIOS}
     grid_shape = (math.ceil((south-north)/PIXEL), math.ceil((east-west)/PIXEL))
     totals = {pair: np.zeros(grid_shape) for pair in atlases}
+    strongest = {pair: np.zeros(grid_shape) for pair in atlases}
     records = []
     centres = []
     angles = np.arange(RAYS) * (2*np.pi/RAYS)
@@ -140,11 +141,14 @@ def build(source):
                 powers.append(10**((base-attenuation)/10))
             combined = np.sum(powers, axis=0)
             combined[distance > INTERFERENCE_RANGE] = 0
-            best = np.maximum.reduce(powers)[crop,crop].copy()
+            best = np.maximum.reduce(powers)
+            best[distance > INTERFERENCE_RANGE] = 0
             noise = 10**((-174+7+10*np.log10(12*scs*1000))/10)
             for year in active:
                 totals[year,key][target] += combined
-                records.append((index, year, key, tile, best, outdoor[crop,crop].copy(), chains/2, noise))
+                local_best = strongest[year,key][target]
+                np.maximum(local_best, best, out=local_best)
+                records.append((index, year, key, tile, best[crop,crop].copy(), outdoor[crop,crop].copy(), chains/2, noise))
 
     for index, year, key, tile, best, valid, beam, noise in records:
         interference = .5*np.maximum(totals[year,key][tile]-best, 0)
@@ -155,8 +159,22 @@ def build(source):
         atlases[year,key].paste(Image.fromarray(codes), (index%cols*side,index//cols*side))
     for (year,key), atlas in atlases.items():
         atlas.save(DATA / f"sinr-{year}-{key}.png")
+    # Use the same receiver grid and interference assumptions as the site tiles.
+    sample = PIXEL//STEP
+    outdoor = (classes[::sample, ::sample] > 0) & (roofs[::sample, ::sample] == 0)
+    outdoor = outdoor[:grid_shape[0], :grid_shape[1]]
+    for (year, key), best in strongest.items():
+        _, _, _, scs, _, chains = radios[RADIOS.index(key)]
+        noise = 10**((-174+7+10*np.log10(12*scs*1000))/10)
+        interference = .5*np.maximum(totals[year,key]-best, 0)
+        valid = outdoor & (best > 0)
+        sinr = 10*np.log10(best[valid]*(chains/2)/(interference[valid]+noise))
+        codes = np.zeros(grid_shape, dtype="uint8")
+        codes[valid] = 1+np.rint((np.clip(sinr,-5,25)+5)*2).astype("uint8")
+        Image.fromarray(codes).save(DATA / f"sinr-full-{year}-{key}.png")
     meta = dict(tile=side, columns=cols, pixelMetres=PIXEL, centres=centres,
-                cells=[int(s["cell"]) for s in sites])
+                cells=[int(s["cell"]) for s in sites],
+                fullOrigin=[(west-PIXEL/2)/1000, (north-PIXEL/2)/1000])
     (DATA / "sinr.json").write_text(json.dumps(meta, separators=(",", ":"))+"\n", encoding="utf-8")
 
 

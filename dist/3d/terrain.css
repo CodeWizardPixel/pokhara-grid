@@ -276,7 +276,6 @@ body.terrain-page {
 .network-years { margin: 18px 0; }
 
 .network-layers { min-width: 0; padding: 0; margin: 0 0 16px; border: 0; }
-.network-layers.building-options { margin-top: 16px; }
 .network-layers legend {
   margin-bottom: 8px;
   padding: 0;
@@ -432,4 +431,18 @@ body.terrain-page {
 @media (prefers-reduced-motion: reduce) {
   .terrain-page button, .network-layers label, .terrain-layout, .terrain-panel, .panel-toggle, .panel-toggle svg { transition: none; }
   .terrain-page button:hover, .terrain-page button:active { transform: none; }
+}
+
+#coverage-layer {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  color-scheme: dark;
 }

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { ReliefCanvas } from "./relief-canvas.js?v=legend-1";
-import { createBuildings, terrainProjection } from "./buildings.js?v=building-visibility-1";
-import { createCoverage } from "./coverage.js?v=sinr-circle-1";
+import { createBuildings, terrainProjection } from "./buildings.js?v=full-sinr-1";
+import { createCoverage } from "./coverage.js?v=full-sinr-1";
 
 const $ = id => document.getElementById(id);
 const surface = $("surface");
@@ -251,12 +251,10 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const atPoint = makeCellIndex(data.cells);
   const exaggeration = 1.7;
   const project = terrainProjection(projection);
-  const buildingToggle = $("layer-buildings");
-  const buildingStatus = $("building-status");
+  const coverageLayer = $("coverage-layer");
   let selectedTower = null;
   let selectedLayer = null;
   const showCoverage = createCoverage(texture, data, $("coverage-legend"), render);
-  let mode = "angle";
   let pointerStart = null;
 
   function elevationAt(x, z) {
@@ -372,6 +370,8 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     if (selectedTower) {
       const active = selectedTower.antennas.some(a => a.layer === selectedLayer && a.mesh.visible);
       selectBlock(active ? selectedTower : null, active ? selectedLayer : null);
+    } else if (selectedLayer) {
+      void showCoverage(null, selectedLayer, network.year);
     } else {
       updateLegend();
     }
@@ -401,9 +401,8 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   }
 
   const updateBuildings = gl && window.PokharaMeta
-    ? createBuildings(scene, data.cells, window.PokharaMeta, project, surfaceHeight, atPoint, render, buildingStatus)
+    ? createBuildings(scene, data.cells, window.PokharaMeta, project, surfaceHeight, atPoint, render)
     : null;
-  buildingToggle.addEventListener("change", render);
 
   function drawFrame() {
     renderPending = false;
@@ -412,14 +411,13 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
       if (tower.group.visible) tower.group.scale.setScalar(towerScale);
     }
     updateAntennaHover();
-    towerLine.visible = updateBuildings?.(camera, controls.target, buildingToggle.checked) ?? false;
+    towerLine.visible = updateBuildings?.(camera, controls.target) ?? false;
     renderer.render(scene, camera);
     $("north-arrow").style.transform = "rotate(" + (controls.getAzimuthalAngle() * 180 / Math.PI) + "deg)";
 
   }
 
   function setView(view) {
-    mode = view;
     const target = new THREE.Vector3(0, 1.15, 0);
     const offset = view === "top" ? new THREE.Vector3(0, 76, .01) : new THREE.Vector3(23, 62, 46);
     controls.target.copy(target);
@@ -440,8 +438,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     }
     camera.zoom = THREE.MathUtils.clamp(.9 / extent, controls.minZoom, controls.maxZoom);
     camera.updateProjectionMatrix();
-    $("view-angle").setAttribute("aria-pressed", view === "angle");
-    $("view-top").setAttribute("aria-pressed", view === "top");
     controls.update();
     render();
   }
@@ -477,6 +473,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   function selectBlock(tower, layer) {
     selectedTower = tower;
     selectedLayer = layer;
+    coverageLayer.value = tower ? "" : (layer?.key ?? "");
     updateLegend();
     void showCoverage(tower, layer, network.year);
   }
@@ -489,23 +486,13 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   }
 
   $("north").addEventListener("click", () => setView("top"));
-  $("reset-view").addEventListener("click", () => setView(mode));
-  $("view-angle").addEventListener("click", () => setView("angle"));
-  $("view-top").addEventListener("click", () => setView("top"));
+  $("reset-view").addEventListener("click", () => setView("angle"));
   $("zoom-in").addEventListener("click", () => zoom(1.3));
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
-  $("view-buildings").addEventListener("click", () => {
-    const city = data.cells.reduce((best, cell) => cell.far > best.far ? cell : best);
-    const [x, z] = city.center;
-    buildingToggle.checked = true;
-    setView("angle");
-    const offset = new THREE.Vector3(23, 33, 46);
-    controls.target.set(x, surfaceHeight(x, z), z);
-    camera.position.copy(controls.target).add(offset);
-    camera.zoom = 18;
-    camera.updateProjectionMatrix();
-    controls.update();
-    render();
+  coverageLayer.addEventListener("change", () => {
+    const layer = NETWORK_LAYERS.find(layer => layer.key === coverageLayer.value);
+    if (layer) setView("angle");
+    selectBlock(null, layer ?? null);
   });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -581,10 +568,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   setView("angle");
   changeNetwork();
   for (const element of document.querySelectorAll(".terrain-page [disabled]")) element.disabled = false;
-  if (!updateBuildings) {
-    buildingToggle.disabled = $("view-buildings").disabled = true;
-    buildingStatus.textContent = gl ? "Не загрузился список контуров." : "Для 3D-застройки требуется WebGL 2.";
-  }
+  coverageLayer.disabled = !gl;
   message.hidden = true;
 
   renderer.domElement.addEventListener("webglcontextlost", () => {

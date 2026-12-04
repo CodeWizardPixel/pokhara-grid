@@ -69,7 +69,7 @@ function buildingMesh(features, project, surfaceHeight, atPoint, blockFor, block
   return new THREE.Mesh(geometry, material);
 }
 
-export function createBuildings(scene, cells, manifest, project, surfaceHeight, atPoint, render, status) {
+export function createBuildings(scene, cells, manifest, project, surfaceHeight, atPoint, render) {
   const blockFor = id => Math.floor((id - 1) / manifest.blockSize);
   const blocks = new Map(manifest.blocks.map(id => [id, []]));
   for (const cell of cells) {
@@ -115,9 +115,9 @@ export function createBuildings(scene, cells, manifest, project, surfaceHeight, 
     }
   }
 
-  return (camera, target, enabled) => {
+  return (camera, target) => {
     const distances = [];
-    if (enabled && camera.zoom >= BUILDING_ZOOM) {
+    if (camera.zoom >= BUILDING_ZOOM) {
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (const [block, coverage] of blocks) {
@@ -151,12 +151,6 @@ export function createBuildings(scene, cells, manifest, project, surfaceHeight, 
       scene.remove(mesh);
       cached.delete(block);
     }
-    const text = !enabled ? "Застройка скрыта."
-      : camera.zoom < BUILDING_ZOOM ? "Приблизьте карту, чтобы увидеть здания."
-      : nearby.some(block => failed.has(block)) ? "Часть контуров недоступна."
-      : nearby.some(block => !cached.has(block)) ? "Загружаются контуры зданий…"
-      : nearby.length ? "" : "В этой области нет контуров зданий.";
-    if (status.textContent !== text) status.textContent = text;
     return nearby.some(block => {
       const mesh = cached.get(block);
       return mesh && mesh.geometry.attributes.position.count > 0 && frustum.intersectsObject(mesh);
