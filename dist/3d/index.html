@@ -9,19 +9,12 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=sidebar-1">
+  <link rel="stylesheet" href="terrain.css?v=clean-map-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script type="module" src="terrain.js?v=sidebar-1"></script>
+  <script type="module" src="terrain.js?v=clean-map-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
-  <header class="top">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
-      <div><h1>Покхара <span class="brand-separator">/</span> радиопланирование</h1><p>LTE + 5G NR · лабораторная работа № 3</p></div>
-    </div>
-  </header>
-
   <button id="panel-toggle" class="panel-toggle" type="button"
     aria-controls="network-panel" aria-expanded="true"
     aria-label="Скрыть боковую панель" title="Скрыть боковую панель">
@@ -53,7 +46,7 @@
       </div>
     </section>
 
-    <aside id="network-panel" class="terrain-panel" aria-label="Управление отображением и данные ячейки">
+    <aside id="network-panel" class="terrain-panel" aria-label="Управление отображением и план сети">
       <section class="panel-section network-section" id="network-plan" tabindex="-1" aria-label="Расчётное размещение базовых станций">
         <h2>План сети</h2>
         <p class="network-provisional">Предварительная выгрузка IT_Lab3</p>
@@ -85,40 +78,6 @@
         </div>
       </section>
 
-      <section class="panel-section">
-        <h2>Площадка и ячейка</h2>
-        <form id="cell-search" class="cell-search">
-          <label for="cell-number">Номер ячейки</label>
-          <div>
-            <input id="cell-number" name="cell-number" type="number" min="1" max="2015" step="1" inputmode="numeric" placeholder="Например, 941" required disabled>
-            <button id="find-cell" type="submit" disabled>Найти</button>
-          </div>
-        </form>
-        <p id="cell-hint" class="terrain-help">Выберите площадку или ячейку на карте.</p>
-        <article id="cell-details" class="terrain-details" aria-live="polite" hidden>
-          <div class="selected-heading"><h3 id="selected-title"></h3><button id="clear-cell" type="button" aria-label="Снять выделение" title="Снять выделение">×</button></div>
-          <p class="selected-class" id="selected-class"></p>
-          <dl class="terrain-metrics">
-            <div><dt>BCR</dt><dd id="selected-bcr"></dd></div>
-            <div><dt>FAR</dt><dd id="selected-far"></dd></div>
-            <div><dt>Высота центра</dt><dd id="selected-elevation"></dd></div>
-            <div><dt>Площадь</dt><dd id="selected-area"></dd></div>
-          </dl>
-          <p id="selected-note" class="terrain-help" hidden></p>
-          <div id="selected-station" class="selected-station" hidden>
-            <h4>Расчётная площадка</h4>
-            <p id="station-layers"></p>
-            <p id="station-coordinates"></p>
-          </div>
-        </article>
-      </section>
-
-      <footer class="terrain-meta">
-        <p><strong id="grid-total">2 015 ячеек</strong> · <span id="area-total">464,05 км²</span></p>
-        <p>Расчёты: <a href="https://github.com/CodeWizardPixel/IT_Lab3/tree/main/part8/results" target="_blank" rel="noopener">IT_Lab3</a> · Предварительный план</p>
-        <p>Расчётная сетка · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
-        <p>Высоты · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · SRTM / USGS</p>
-      </footer>
     </aside>
   </main>
   <noscript>Для интерактивного просмотра рельефа включи JavaScript.</noscript>
