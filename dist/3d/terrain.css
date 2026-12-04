@@ -185,20 +185,8 @@ body.terrain-page {
   background-repeat: no-repeat;
   font-variant-numeric: tabular-nums;
 }
-.terrain-tooltip {
-  position: absolute;
-  transform: translate(-50%, -120%);
-  padding: 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow);
-  white-space: pre-line;
-  font-size: .82rem;
-  font-weight: 700;
-  pointer-events: none;
-}
+.terrain-legend[hidden], #legend-bands[hidden] { display: none; }
+#legend-bands { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 
 .map-attribution {
   position: absolute;

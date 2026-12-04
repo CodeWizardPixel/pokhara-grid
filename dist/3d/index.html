@@ -9,10 +9,10 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=sinr-1">
+  <link rel="stylesheet" href="terrain.css?v=legend-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script defer src="../data/meta.js"></script>
-  <script type="module" src="terrain.js?v=larger-antennas-1"></script>
+  <script type="module" src="terrain.js?v=legend-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -26,7 +26,6 @@
     <section class="terrain-stage" aria-label="Трёхмерная карта муниципалитета">
       <div id="surface" class="surface" aria-label="Рельеф Покхары с сеткой ячеек"></div>
       <div id="map-message" class="terrain-message" role="status">Загружаю рельеф…</div>
-      <div id="map-tooltip" class="terrain-tooltip" hidden></div>
       <div class="terrain-controls" aria-label="Камера">
         <button id="north" type="button" aria-label="Ориентировать на север" title="Север сверху" disabled>
           <svg viewBox="0 0 32 32" aria-hidden="true"><path id="north-arrow" d="M16 6l5.5 17-5.5-3.5L10.5 23 16 6z"/></svg>
@@ -39,12 +38,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6"/></svg>
         </button>
       </div>
-      <div class="terrain-legend" aria-label="Классы местности">
+      <div id="map-legend" class="terrain-legend" aria-label="Легенда карты" hidden>
+        <div id="legend-bands"></div>
         <strong id="coverage-legend" hidden role="status"></strong>
-        <span><i style="--swatch:#976eab"></i>Плотная городская</span>
-        <span><i style="--swatch:#857397"></i>Городская</span>
-        <span><i style="--swatch:#66728f"></i>Пригородная</span>
-        <span><i style="--swatch:#3c465c"></i>Открытая</span>
       </div>
       <a class="map-attribution" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
     </section>

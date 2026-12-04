@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { ReliefCanvas } from "./relief-canvas.js";
+import { ReliefCanvas } from "./relief-canvas.js?v=legend-1";
 import { createBuildings, terrainProjection } from "./buildings.js?v=building-visibility-1";
 import { createCoverage } from "./coverage.js?v=sinr-circle-1";
 
@@ -225,13 +225,11 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   scene.add(new THREE.AmbientLight(0xffffff, 1.36), light);
   const terrain = createTerrain(data, elevations, texture);
   scene.add(terrain);
-  const highlight = new THREE.Group();
-  scene.add(highlight);
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
   const renderer = gl
     ? new THREE.WebGLRenderer({ canvas, context: gl })
-    : new ReliefCanvas(canvas, terrain, highlight, data, texture);
+    : new ReliefCanvas(canvas, terrain, data, texture);
   if (gl) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -251,13 +249,10 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
 
   const cells = new Map(data.cells.map(cell => [cell.id, cell]));
   const atPoint = makeCellIndex(data.cells);
-  const tooltip = $("map-tooltip");
-  const selectionLine = new THREE.LineBasicMaterial({ color: 0xa5b1cb, depthTest: true });
   const exaggeration = 1.7;
   const project = terrainProjection(projection);
   const buildingToggle = $("layer-buildings");
   const buildingStatus = $("building-status");
-  let selected = null;
   let selectedTower = null;
   let selectedLayer = null;
   const showCoverage = createCoverage(texture, data, $("coverage-legend"), render);
@@ -375,11 +370,10 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   function changeNetwork() {
     updateTowers();
     if (selectedTower) {
-      if (selectedTower.group.visible) {
-        const active = selectedTower.antennas.some(a => a.layer === selectedLayer && a.mesh.visible);
-        select(selected, selectedTower, active ? selectedLayer : null);
-      }
-      else select(null);
+      const active = selectedTower.antennas.some(a => a.layer === selectedLayer && a.mesh.visible);
+      selectBlock(active ? selectedTower : null, active ? selectedLayer : null);
+    } else {
+      updateLegend();
     }
     updateNetworkPanel();
     render();
@@ -421,18 +415,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     towerLine.visible = updateBuildings?.(camera, controls.target, buildingToggle.checked) ?? false;
     renderer.render(scene, camera);
     $("north-arrow").style.transform = "rotate(" + (controls.getAzimuthalAngle() * 180 / Math.PI) + "deg)";
-    if (!selected) return;
-    const [x, z] = selectedTower
-      ? [selectedTower.group.position.x, selectedTower.group.position.z] : selected.center;
-    const position = new THREE.Vector3(x, surfaceHeight(x, z) + (selectedTower ? .59 * towerScale : .12), z).project(camera);
-    const visible = Math.abs(position.x) < .98 && Math.abs(position.y) < .96;
-    tooltip.hidden = !visible;
-    if (visible) {
-      const halfWidth = tooltip.offsetWidth / 2;
-      const left = (position.x / 2 + .5) * surface.clientWidth;
-      tooltip.style.left = THREE.MathUtils.clamp(left, halfWidth, surface.clientWidth - halfWidth) + "px";
-      tooltip.style.top = (-position.y / 2 + .5) * 100 + "%";
-    }
+
   }
 
   function setView(view) {
@@ -474,44 +457,28 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     render();
   }
 
-  function drawSelection() {
-    for (const line of [...highlight.children]) {
-      highlight.remove(line);
-      line.geometry.dispose();
-    }
-    if (!selected) return;
-
-    for (const ring of selected.polygons.flat(1)) {
-      const points = [];
-      for (let i = 1; i < ring.length; i++) {
-        const [[x0, z0], [x1, z1]] = [ring[i - 1], ring[i]];
-        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .035));
-        for (let k = 0; k < steps; k++) {
-          const x = THREE.MathUtils.lerp(x0, x1, k / steps);
-          const z = THREE.MathUtils.lerp(z0, z1, k / steps);
-          points.push(new THREE.Vector3(x, surfaceHeight(x, z) + .05, z));
-        }
+  function updateLegend() {
+    const bands = $("legend-bands");
+    bands.replaceChildren();
+    if (gl && !selectedLayer) {
+      for (const layer of NETWORK_LAYERS) {
+        if (!network.enabled.has(layer.key)) continue;
+        const entry = document.createElement("span");
+        const swatch = document.createElement("i");
+        swatch.style.setProperty("--swatch", "#" + layer.color.toString(16).padStart(6, "0"));
+        entry.append(swatch, layer.name);
+        bands.append(entry);
       }
-      highlight.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), selectionLine));
     }
+    bands.hidden = !bands.childElementCount;
+    $("map-legend").hidden = bands.hidden && !selectedLayer;
   }
 
-  function select(cell, tower = null, layer = null) {
-    selected = cell;
-    selectedTower = cell ? tower : null;
+  function selectBlock(tower, layer) {
+    selectedTower = tower;
     selectedLayer = layer;
-    void showCoverage(selectedTower, selectedLayer, network.year);
-    tooltip.hidden = !cell;
-    if (cell) tooltip.textContent = "Ячейка " + cell.id;
-    if (selectedTower) {
-      const { site } = tower;
-      const layers = layer ? [layer.name] : NETWORK_LAYERS.filter(({ key }) => site.years[network.year][key]).map(({ name }) => name);
-      tooltip.textContent = "Площадка · ячейка " + cell.id + " · " + network.year + "\n"
-        + layers.join(" / ") + "\n" + data.classes[cell.classId].name + "\n"
-        + site.lat.toFixed(5) + "° с. ш., " + site.lon.toFixed(5) + "° в. д.";
-    }
-    drawSelection();
-    render();
+    updateLegend();
+    void showCoverage(tower, layer, network.year);
   }
 
   function zoom(multiplier) {
@@ -597,14 +564,14 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     }
     if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return;
     if (!setMapRay(event.clientX, event.clientY)) return;
-    const hit = raycaster.intersectObject(terrain, false)[0];
-    const stationHit = raycaster.intersectObjects(visibleParts, false)[0];
-    const tower = stationHit && (!hit || stationHit.distance <= hit.distance)
-      ? stationHit.object.userData.tower : null;
-    const cell = tower?.cell || (hit && atPoint(hit.point.x, hit.point.z));
-    const layer = tower && stationHit.object.userData.layer || null;
-    if (cell?.id === selected?.id && tower === selectedTower && layer === selectedLayer) select(null);
-    else select(cell || null, tower, layer);
+    const hit = raycaster.intersectObjects(visibleParts, false)[0];
+    const layer = hit?.object.userData.layer;
+    if (!layer) return;
+    const ground = raycaster.intersectObject(terrain, false)[0];
+    if (ground && hit.distance > ground.distance) return;
+    const tower = hit.object.userData.tower;
+    if (tower === selectedTower && layer === selectedLayer) selectBlock(null, null);
+    else selectBlock(tower, layer);
   });
 
   controls.addEventListener("change", render);

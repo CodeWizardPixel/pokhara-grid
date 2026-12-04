@@ -3,11 +3,10 @@ import { Matrix4 } from "three";
 // CPU renderer for browsers without WebGL. The projection and picking still
 // share the same camera and elevation mesh as the WebGL renderer.
 export class ReliefCanvas {
-  constructor(canvas, terrain, highlight, data, texture) {
+  constructor(canvas, terrain, data, texture) {
     this.domElement = canvas;
     this.context = canvas.getContext("2d", { alpha: false });
     this.terrain = terrain;
-    this.highlight = highlight;
     this.matrix = new Matrix4();
 
     const textureCanvas = document.createElement("canvas");
@@ -93,7 +92,6 @@ export class ReliefCanvas {
     for (const face of this.skirt) this.raster(face, false);
     for (const face of this.triangles) this.raster(face, true);
     this.context.putImageData(this.frame, 0, 0);
-    this.drawHighlight();
   }
 
   raster([i0, i1, i2], textured) {
@@ -137,23 +135,7 @@ export class ReliefCanvas {
     }
   }
 
-  drawHighlight() {
-    const projected = new Float32Array(3);
-    const ctx = this.context;
-    ctx.lineWidth = 1.7;
-    ctx.strokeStyle = "#a5b1cb";
-    for (const line of this.highlight.children) {
-      const points = line.geometry.attributes.position;
-      ctx.beginPath();
-      for (let i = 0; i < points.count; i++) {
-        this.project(points.getX(i), points.getY(i), points.getZ(i), projected);
-        if (i === 0) ctx.moveTo(projected[0], projected[1]);
-        else ctx.lineTo(projected[0], projected[1]);
-      }
-      ctx.closePath();
-      ctx.stroke();
-    }
-  }
+
 }
 
 function sampleIndexes(count, interval) {
