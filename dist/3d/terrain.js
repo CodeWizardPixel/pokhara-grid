@@ -99,17 +99,50 @@ function recolorTerrainTexture(texture, data) {
   context.drawImage(image, 0, 0);
   const buffer = context.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = new Uint32Array(buffer.data.buffer);
-  // Canvas RGBA is byte-ordered; matching as a 32-bit integer avoids per-pixel strings.
-  const pack = hex => {
+  const rgb = hex => {
     const n = Number.parseInt(hex.slice(1), 16);
-    return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >>> 16)) >>> 0;
+    return [(n >>> 16) & 255, (n >>> 8) & 255, n & 255];
   };
-  const lookup = new Map(Object.entries(TERRAIN_PALETTE).map(
-    ([source, target]) => [pack(source), pack(target)]
-  ));
+  const pack = ([r, g, b]) => (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
+  const blend = (base, line, fraction) => base.map(
+    (channel, i) => Math.round(channel * (1 - fraction) + line[i] * fraction)
+  );
+  const mappings = Object.entries(TERRAIN_PALETTE).map(([source, target]) => ({
+    source: rgb(source),
+    target: rgb(target),
+  }));
+
+  // The original PNG also contains translucent grid strokes blended into
+  // each class colour. Include those blends so no green-tinted lines remain.
+  const sourceGrid = rgb("#1e483f");
+  const targetGrid = rgb(TERRAIN_PALETTE["#1e483f"]);
+  for (const [source, target] of Object.entries(TERRAIN_PALETTE)) {
+    if (source === "#ffffff" || source === "#1e483f" || source === "#214b42") continue;
+    mappings.push({
+      source: blend(rgb(source), sourceGrid, 104 / 255),
+      target: blend(rgb(target), targetGrid, 104 / 255),
+    });
+  }
+
+  const lookup = new Map(mappings.map(({ source, target }) => [pack(source), pack(target)]));
   for (let i = 0; i < pixels.length; i++) {
-    const target = lookup.get(pixels[i]);
-    if (target !== undefined) pixels[i] = target;
+    let target = lookup.get(pixels[i]);
+    if (target === undefined) {
+      // Border pixels can have partially blended RGB values. Cache each
+      // distinct colour after matching it to the nearest original tone.
+      const current = [pixels[i] & 255, (pixels[i] >>> 8) & 255, (pixels[i] >>> 16) & 255];
+      let minimum = Infinity;
+      for (const candidate of mappings) {
+        const d = candidate.source.reduce((sum, component, channel) =>
+          sum + (component - current[channel]) ** 2, 0);
+        if (d < minimum) {
+          minimum = d;
+          target = pack(candidate.target);
+        }
+      }
+      lookup.set(pixels[i], target);
+    }
+    pixels[i] = target;
   }
   context.putImageData(buffer, 0, 0);
   texture.image = canvas;
@@ -508,8 +541,18 @@ try {
 } catch (error) {
   console.error(error);
   const fallback = document.createElement("img");
-  fallback.src = "./data/classes.png";
   fallback.alt = "Классы местности Покхары, вид сверху";
+  fallback.addEventListener("load", function recolorFallback() {
+    fallback.removeEventListener("load", recolorFallback);
+    try {
+      const prepared = { image: fallback };
+      recolorTerrainTexture(prepared, { classes: {} });
+      fallback.src = prepared.image.toDataURL("image/png");
+    } catch (reason) {
+      console.error("Could not recolor the fallback terrain image", reason);
+    }
+  });
+  fallback.src = "./data/classes.png";
   surface.replaceChildren(fallback);
   message.textContent = "3D недоступно. Показан вид сверху.";
 }
