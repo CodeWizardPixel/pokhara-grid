@@ -228,3 +228,26 @@
   .terrain-page .brand p { font-size: .72rem; }
   .terrain-page .map-versions a { padding-inline: 5px; }
 }
+
+/* Слои расчётных площадок */
+.network-provisional { margin: 0; color: #96651d; font-size: .79rem; }
+.network-years { margin: 12px 0; }
+.network-layers { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+.network-layers legend { color: #526a64; font-size: .8rem; margin-bottom: 5px; }
+.network-layers label {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 37px; border-bottom: 1px solid #e4eee9;
+  color: #244c41; font-size: .88rem; cursor: pointer;
+}
+.network-layers input { accent-color: #245348; }
+.network-layers i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--site-color); }
+.network-layers span { flex: 1; }
+.network-layers strong { font-variant-numeric: tabular-nums; }
+.network-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 11px 0 10px; }
+.network-metrics div { min-width: 0; padding: 10px 9px; background: #eaf3ef; border-radius: 8px; }
+.network-metrics dt { font-size: .72rem; color: #536e64; }
+.network-metrics dd { font-size: .98rem; font-weight: 720; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+#network-status { font-size: .76rem; }
+.selected-station { border-top: 1px solid #d6e6df; padding-top: 10px; margin-top: 12px; }
+.selected-station h4 { font-size: .86rem; margin: 0 0 6px; }
+.selected-station p { font-size: .82rem; margin: 3px 0; color: #365b51; }
