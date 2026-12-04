@@ -18,9 +18,9 @@ async function asset(path, format) {
 }
 
 const NETWORK_LAYERS = [
-  { key: "b8", name: "LTE B8", color: 0x1679a8, offset: [-0.075, 0] },
-  { key: "b7", name: "LTE B7", color: 0x8856bd, offset: [0.075, 0] },
-  { key: "n41", name: "NR n41", color: 0xe1a019, offset: [0, 0.075] },
+  { key: "b8", name: "LTE B8", color: 0xa5b1cb, offset: [-0.075, 0] },
+  { key: "b7", name: "LTE B7", color: 0x976eab, offset: [0.075, 0] },
+  { key: "n41", name: "NR n41", color: 0xe1e6ed, offset: [0, 0.075] },
 ];
 
 function parseNetworkSites(csv) {
@@ -101,7 +101,7 @@ function createTerrain(data, elevations, texture) {
   const skirt = new THREE.BufferGeometry();
   skirt.setAttribute("position", new THREE.Float32BufferAttribute(faces, 3));
   skirt.computeVertexNormals();
-  terrain.add(new THREE.Mesh(skirt, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide })));
+  terrain.add(new THREE.Mesh(skirt, new THREE.MeshLambertMaterial({ color: 0x090c10, side: THREE.DoubleSide })));
   return terrain;
 }
 
@@ -114,7 +114,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   texture.colorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
+  scene.background = new THREE.Color(0x090c10);
   const light = new THREE.DirectionalLight(0xffffff, 1.05);
   light.position.set(-22, 24, -14);
   scene.add(new THREE.AmbientLight(0xffffff, 1.36), light);
@@ -147,7 +147,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   const cells = new Map(data.cells.map(cell => [cell.id, cell]));
   const atPoint = makeCellIndex(data.cells);
   const tooltip = $("map-tooltip");
-  const selectionLine = new THREE.LineBasicMaterial({ color: 0x123e32, depthTest: true });
+  const selectionLine = new THREE.LineBasicMaterial({ color: 0xa5b1cb, depthTest: true });
   let exaggeration = Number($("height-scale").value);
   let selected = null;
   let mode = "angle";
