@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { ReliefCanvas } from "./relief-canvas.js";
 import { createBuildings, terrainProjection } from "./buildings.js";
-import { createCoverage } from "./coverage.js?v=sinr-1";
+import { createCoverage } from "./coverage.js?v=sinr-circle-1";
 
 const $ = id => document.getElementById(id);
 const surface = $("surface");

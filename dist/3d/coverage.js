@@ -68,8 +68,20 @@ export function createCoverage(texture, terrain, legend, render) {
       const y = (.5 + cz / terrain.depth) * (map.height-1) - height/2;
       saved = { x: Math.floor(x), y: Math.floor(y) };
       saved.pixels = context.getImageData(saved.x, saved.y, Math.ceil(width)+2, Math.ceil(height)+2);
+      // The grid centre can differ from the mast by half a cell in each axis.
+      // Reserve that margin to keep the entire disc inside the sampled tile.
+      const radius = (size - 1) * meta.pixelMetres / 2000;
+      const pxPerKmX = (map.width - 1) / terrain.width;
+      const pxPerKmZ = (map.height - 1) / terrain.depth;
+      const clip = new Path2D();
+      clip.ellipse(map.width / 2 - .5 + tower.group.position.x * pxPerKmX,
+        map.height / 2 - .5 + tower.group.position.z * pxPerKmZ,
+        radius * pxPerKmX, radius * pxPerKmZ, 0, 0, 2 * Math.PI);
+      context.save();
+      context.clip(clip);
       context.imageSmoothingEnabled = false;
       context.drawImage(tile, x, y, width, height);
+      context.restore();
       texture.needsUpdate = true;
       legend.textContent = layer.name + " · " + year + " · SINR DL, дБ";
       const scale = document.createElement("small");
