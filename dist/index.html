@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Спутниковая карта и расчётная сетка Покхары. Отметь спорные участки застройки и выгрузи их для протокола.">
+<meta name="theme-color" content="#152b27">
+<title>Покхара · Проверка застройки</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/leaflet.js" defer></script>
+<script src="data/grid.js" defer></script>
+<script src="data/meta.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
+    <div><h1>Покхара</h1><p>Проверка застройки · ЛР № 3</p></div>
+  </div>
+  <div class="top-actions">
+    <nav class="map-versions" aria-label="Версии карты">
+      <a href="./" aria-current="page">Версия 1</a>
+      <a href="3d/">Версия 2 · 3D</a>
+    </nav>
+    <button type="button" id="overview" class="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6"/></svg>Вся Покхара</button>
+  </div>
+</header>
+<main class="workspace">
+  <section class="map-area" aria-label="Карта муниципалитета Покхара">
+    <div id="map"></div>
+    <div class="toolbar">
+      <div class="switcher" aria-label="Подложка">
+        <button type="button" id="street" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15m6-12v15"/></svg>Карта</button>
+        <button type="button" id="satellite" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9 7 7m-5-9 4-4 7 7-4 4m-10-1-4 4 4 4 4-4m-1-8 5 5M4 11c0-4 3-7 7-7M4 8a4 4 0 0 1 4-4"/></svg>Спутник</button>
+      </div>
+      <div class="switcher display-controls" aria-label="Отображение слоёв">
+        <button type="button" id="classes" aria-pressed="true" title="Показать или скрыть раскраску по классам">Классы</button>
+        <button type="button" id="outlines" aria-pressed="true" title="Показать или скрыть контуры зданий в выбранной ячейке">Здания</button>
+      </div>
+    </div>
+    <div id="map-status" class="map-status" role="status" hidden></div>
+    <div class="legend" aria-label="Цвета ячеек">
+      <span><i style="--key:#c23959"></i>Плотная</span><span><i style="--key:#bc6bce"></i>Городская</span>
+      <span><i style="--key:#df8739"></i>Пригородная</span><span><i style="--key:#528b81"></i>Открытая</span>
+      <span><i class="flag-key"></i>Отмечена</span>
+    </div>
+  </section>
+  <aside class="sidebar" aria-label="Проверка и экспорт ячеек">
+    <section class="section" aria-labelledby="cell-title">
+      <div class="section-head"><h2 id="cell-title">Проверка ячейки</h2><span class="chip" id="cell-class" hidden></span></div>
+      <p id="empty-cell" class="help">Нажми на квадрат карты, чтобы увидеть его расчётные показатели и контуры зданий.</p>
+      <div id="cell-info" hidden>
+        <div class="cell-line"><span id="cell-id" class="cell-id"></span><span id="cell-coordinates" class="coords"></span></div>
+        <dl class="metrics">
+          <div><dt>BCR</dt><dd id="bcr"></dd></div>
+          <div><dt>Этажность</dt><dd id="floors"></dd></div>
+          <div><dt>FAR</dt><dd id="far"></dd></div>
+        </dl>
+        <button type="button" id="flag" class="button primary" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c4-3 7 2 11 0v11c-4 2-7-3-11 0"/></svg><span id="flag-text">Отметить квадрат</span></button>
+        <div class="cell-links">
+          <button id="zoom-cell" type="button" class="text-button">Приблизить</button>
+          <a id="pano" href="#" target="_blank" rel="noopener" title="Поиск панорамы в Google Maps">Панорамы</a>
+        </div>
+        <div class="building" id="building">
+          <h3>Здания</h3>
+          <p id="building-count" class="help"></p>
+          <p id="building-note" class="help"></p>
+          <div id="building-info" class="building-detail" hidden>
+            <strong id="building-level"></strong>
+            <span id="building-source"></span>
+            <a id="osm-object" href="#" target="_blank" rel="noopener" hidden>Здание в OpenStreetMap</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section review" aria-labelledby="review-title">
+      <div class="section-head"><h2 id="review-title">Подозрительные</h2><span id="count" class="count" aria-live="polite">0</span></div>
+      <p class="help" id="empty-review">Отмеченные квадраты появятся здесь.</p>
+      <ul id="review-list" class="review-list" aria-label="Отмеченные квадраты" hidden></ul>
+      <div class="export">
+        <button type="button" id="copy" class="button copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>Скопировать для чата</button>
+        <div class="export-links">
+          <button type="button" id="export" class="text-button" disabled>Скачать GeoJSON</button>
+          <button type="button" id="clear" class="text-button clear" disabled>Очистить</button>
+        </div>
+        <textarea id="copy-fallback" aria-label="Данные для чата" readonly hidden></textarea>
+        <p id="export-status" class="help status" role="status"></p>
+      </div>
+    </section>
+    <footer class="source">Здания и сетка · Данные от 18.11.2026<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span id="source-count"></span></footer>
+  </aside>
+</main>
+<noscript>Для работы карты включи JavaScript.</noscript>
+</body>
+</html>

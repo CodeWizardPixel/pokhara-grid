@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152b27">
+  <meta name="description" content="Трёхмерный рельеф Покхары с расчётными ячейками и уточнёнными классами застройки.">
+  <title>Покхара · 3D-карта рельефа</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="terrain.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <script type="module" src="terrain.js"></script>
+</head>
+<body class="terrain-page">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
+      <div><h1>Покхара</h1><p>Рельеф и застройка · ЛР № 3</p></div>
+    </div>
+    <nav class="map-versions" aria-label="Версии карты">
+      <a href="../">Версия 1</a>
+      <a href="./" aria-current="page">Версия 2 · 3D</a>
+    </nav>
+  </header>
+
+  <main class="terrain-layout">
+    <section class="terrain-stage" aria-label="Трёхмерная карта муниципалитета">
+      <div id="surface" class="surface" aria-label="Рельеф Покхары с сеткой ячеек"></div>
+      <div class="map-heading">
+        <h2>Рельеф Покхары</h2>
+        <p>Классы застройки по таблице 17</p>
+      </div>
+      <div id="map-message" class="terrain-message" role="status">Загружаю рельеф…</div>
+      <div id="map-tooltip" class="terrain-tooltip" hidden></div>
+      <div class="terrain-controls" aria-label="Камера">
+        <button id="north" type="button" aria-label="Ориентировать на север" title="Север сверху" disabled>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path id="north-arrow" d="M16 6l5.5 17-5.5-3.5L10.5 23 16 6z"/></svg>
+        </button>
+        <div class="control-group">
+          <button id="zoom-in" type="button" aria-label="Приблизить" title="Приблизить" disabled>+</button>
+          <button id="zoom-out" type="button" aria-label="Отдалить" title="Отдалить" disabled>−</button>
+        </div>
+        <button id="reset-view" type="button" aria-label="Вся Покхара" title="Вся Покхара" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6"/></svg>
+        </button>
+      </div>
+      <div class="terrain-legend" aria-label="Классы местности">
+        <span><i style="--swatch:#c23959"></i>Плотная городская</span>
+        <span><i style="--swatch:#bc6bce"></i>Городская</span>
+        <span><i style="--swatch:#df8739"></i>Пригородная</span>
+        <span><i style="--swatch:#66968a"></i>Открытая</span>
+      </div>
+    </section>
+
+    <aside class="terrain-panel" aria-label="Управление отображением и данные ячейки">
+      <section class="panel-section">
+        <h2>Отображение</h2>
+        <p class="terrain-help">Перетаскивай карту для вращения. Колесо или щипок меняют масштаб.</p>
+        <div class="view-options" aria-label="Вид карты">
+          <button id="view-angle" type="button" aria-pressed="true" disabled>Под углом</button>
+          <button id="view-top" type="button" aria-pressed="false" disabled>Сверху</button>
+        </div>
+        <label class="height-control">
+          <span>Масштаб высот</span><output id="height-value" for="height-scale">×1,7</output>
+          <input id="height-scale" type="range" min="1" max="3" value="1.7" step="0.1" disabled>
+        </label>
+      </section>
+
+      <section class="panel-section">
+        <h2>Ячейка</h2>
+        <form id="cell-search" class="cell-search">
+          <label for="cell-number">Номер ячейки</label>
+          <div>
+            <input id="cell-number" name="cell-number" type="number" min="1" max="2015" step="1" inputmode="numeric" placeholder="Например, 941" required disabled>
+            <button id="find-cell" type="submit" disabled>Найти</button>
+          </div>
+        </form>
+        <p id="cell-hint" class="terrain-help">Нажми на квадрат, чтобы увидеть его класс, BCR и FAR.</p>
+        <article id="cell-details" class="terrain-details" aria-live="polite" hidden>
+          <div class="selected-heading"><h3 id="selected-title"></h3><button id="clear-cell" type="button" aria-label="Снять выделение" title="Снять выделение">×</button></div>
+          <p class="selected-class" id="selected-class"></p>
+          <dl class="terrain-metrics">
+            <div><dt>BCR</dt><dd id="selected-bcr"></dd></div>
+            <div><dt>FAR</dt><dd id="selected-far"></dd></div>
+            <div><dt>Высота центра</dt><dd id="selected-elevation"></dd></div>
+            <div><dt>Площадь</dt><dd id="selected-area"></dd></div>
+          </dl>
+          <p id="selected-note" class="terrain-help" hidden></p>
+        </article>
+      </section>
+
+      <footer class="terrain-meta">
+        <p><strong id="grid-total">2 015 ячеек</strong> · <span id="area-total">464,05 км²</span></p>
+        <p>Расчётная сетка · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+        <p>Высоты · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · SRTM / USGS</p>
+      </footer>
+    </aside>
+  </main>
+  <noscript>Для интерактивного просмотра рельефа включи JavaScript.</noscript>
+</body>
+</html>

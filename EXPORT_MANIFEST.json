@@ -1,0 +1,540 @@
+{
+  "source": "Sites original source repository",
+  "site_url": "https://pokhara-grid-review.onyxseafoam.chatgpt.site",
+  "version": 3,
+  "commit": "1507e3a0cb157b0bb20f3b539cd3dd0c868005ae",
+  "export_date": "2026-12-04",
+  "original_file_count": 106,
+  "files": [
+    {
+      "path": ".openai/hosting.json",
+      "bytes": 112,
+      "sha256": "dacbf4b1f721790abf41d6acf75f766f7a54f654a1395c7309e3b1dd86d813c8"
+    },
+    {
+      "path": "dist/3d/data/classes.png",
+      "bytes": 108025,
+      "sha256": "bf89bbd49bf0da406586af6ae0fb290b3545a02c3f5f957615305cd465edf0c1"
+    },
+    {
+      "path": "dist/3d/data/heights.bin",
+      "bytes": 293384,
+      "sha256": "c7818b155202a83ba1c879bbe7953bf8890351a43266251667bfa95846168415"
+    },
+    {
+      "path": "dist/3d/data/terrain.json",
+      "bytes": 505090,
+      "sha256": "c1e6b897d86ac707622569499896b4e6cf8b26d50c103c532fa539f624c25b24"
+    },
+    {
+      "path": "dist/3d/index.html",
+      "bytes": 6193,
+      "sha256": "217c39fca34967e8879ff4cbe3cf3926c0d2e670bf4939ac1d6479bc58a8960a"
+    },
+    {
+      "path": "dist/3d/relief-canvas.js",
+      "bytes": 7149,
+      "sha256": "37829ac58aae9a0fd449bd7340ef8ca87b0a3842126a9044b65c8bc484bafce1"
+    },
+    {
+      "path": "dist/3d/terrain.css",
+      "bytes": 6984,
+      "sha256": "6ad97ae25c1925e8ca68f955ffc32855ad299f923721e83144ae94bb71ba77d5"
+    },
+    {
+      "path": "dist/3d/terrain.js",
+      "bytes": 14249,
+      "sha256": "f3dd2065ac53d212461bc496aef002b686b67a129732bf843f69e50c0ecdd2c7"
+    },
+    {
+      "path": "dist/3d/vendor/LICENSE",
+      "bytes": 1102,
+      "sha256": "df2a91696186fe58c92518a25d48bc59c8ee2edc7cac9ca6d19a5a0d599a2a05"
+    },
+    {
+      "path": "dist/3d/vendor/OrbitControls.js",
+      "bytes": 40563,
+      "sha256": "678066c7c32676a376102d57749ea1d8bc7711bd16388cf03e414586502feb20"
+    },
+    {
+      "path": "dist/3d/vendor/three.core.min.js",
+      "bytes": 381130,
+      "sha256": "4183cee05f0aa093682fdf551363a16bb20bd92b68e14f7576905f45c461ba82"
+    },
+    {
+      "path": "dist/3d/vendor/three.module.min.js",
+      "bytes": 338914,
+      "sha256": "852c06b9fe936cf8ebc2870c86370d1015c310b04de98cdfc07f4efaf6afd2af"
+    },
+    {
+      "path": "dist/app.js",
+      "bytes": 16683,
+      "sha256": "d972bea36dcf2815ba26615bdadb1845addb661e3df18076e53a205d8bc53266"
+    },
+    {
+      "path": "dist/data/buildings-0.js",
+      "bytes": 6969,
+      "sha256": "faa07ab11ceb21639b70b18f1889c84f0c250c0e3984271ab1b2b591a212cbc5"
+    },
+    {
+      "path": "dist/data/buildings-1.js",
+      "bytes": 37221,
+      "sha256": "a46e5bbf42f0b09f0aba005ffe01196dae0e821bcde4cd7ae86774491f18c32a"
+    },
+    {
+      "path": "dist/data/buildings-10.js",
+      "bytes": 84325,
+      "sha256": "88499c86c2d922650883d1b819f79f556d073a0e4b07d0cb27ae45cf6b92b786"
+    },
+    {
+      "path": "dist/data/buildings-11.js",
+      "bytes": 127768,
+      "sha256": "3ba3199b9298ab545939b55b71743216b95e816947e90a89c706c7a06129bb2f"
+    },
+    {
+      "path": "dist/data/buildings-12.js",
+      "bytes": 116703,
+      "sha256": "41805dd446dce63cd9d5f67f19ccfc66ff3cfe578a329abaf6f3a7d366dce7c3"
+    },
+    {
+      "path": "dist/data/buildings-13.js",
+      "bytes": 175031,
+      "sha256": "ef9199a08cafb7007003dfef06f6edb8d1cc93519929a5758ff16a2ca1eb16fc"
+    },
+    {
+      "path": "dist/data/buildings-14.js",
+      "bytes": 140899,
+      "sha256": "669246ac7a2b50126717a0cd146624a88ca20428b9d9aa7e9b40a347c02f55ff"
+    },
+    {
+      "path": "dist/data/buildings-15.js",
+      "bytes": 136311,
+      "sha256": "4b4753a6f20a88e3fa2f0c7678e9c61653ffbf93bb2d2ab01c2377db0461ac32"
+    },
+    {
+      "path": "dist/data/buildings-16.js",
+      "bytes": 151466,
+      "sha256": "ca7198a9e271e8a8d0daddad9e9408536f19ca0b8e0d7146b835628d04f2e7ad"
+    },
+    {
+      "path": "dist/data/buildings-17.js",
+      "bytes": 143219,
+      "sha256": "2256c7184a7321b0dc986c66754b164d13cd8df64165e7e737262f72402492e1"
+    },
+    {
+      "path": "dist/data/buildings-18.js",
+      "bytes": 172740,
+      "sha256": "67f133ead417879e1cdc606585861682dbea762530488ebfb6e7162588dbc178"
+    },
+    {
+      "path": "dist/data/buildings-19.js",
+      "bytes": 292727,
+      "sha256": "89046b7b3673fd0415cd29b1dccb6948393397a98ca8e04d3df4bb665d13b65f"
+    },
+    {
+      "path": "dist/data/buildings-2.js",
+      "bytes": 38957,
+      "sha256": "1dfb928c16475078134a7638d4596bd1c59d4d5663bb0ceb0976740fb3ed0b5f"
+    },
+    {
+      "path": "dist/data/buildings-20.js",
+      "bytes": 123852,
+      "sha256": "95969d2cc985a46d2795117be5e9430a7f09416c3768f45a9ad8e7bbd3117ee7"
+    },
+    {
+      "path": "dist/data/buildings-21.js",
+      "bytes": 280437,
+      "sha256": "c05d2d4698ddd28eafc898cddc1ca43dc45aa4ec84b88bb23be0676c184961f5"
+    },
+    {
+      "path": "dist/data/buildings-22.js",
+      "bytes": 243152,
+      "sha256": "cdcfc780f3739c6f70faab88e757a4dfdb8c90689a1b552e55891c3bbf9dccb3"
+    },
+    {
+      "path": "dist/data/buildings-23.js",
+      "bytes": 212752,
+      "sha256": "fed06e6525a4d8cfbc35281935c9e47ff518740928a0048e87842c15714eaf21"
+    },
+    {
+      "path": "dist/data/buildings-24.js",
+      "bytes": 277035,
+      "sha256": "5ad26b727055e1face525c699436a2f4a1c695fe8666d850d9dba2bd415d0a41"
+    },
+    {
+      "path": "dist/data/buildings-25.js",
+      "bytes": 391729,
+      "sha256": "6e987e0075c3bbc307d4d028a9703206b001bf013478e0173cb89040aa318ff7"
+    },
+    {
+      "path": "dist/data/buildings-26.js",
+      "bytes": 378873,
+      "sha256": "f5ec23d49482977afa5275cd89bd3af0cef969d4a419b92ca808d35eb465bdf4"
+    },
+    {
+      "path": "dist/data/buildings-27.js",
+      "bytes": 321382,
+      "sha256": "c7570f83b81148620dcde6a9fe44bffdcbc77fae8e2b888159a2cf8f4c00c7ca"
+    },
+    {
+      "path": "dist/data/buildings-28.js",
+      "bytes": 533927,
+      "sha256": "a86b8b8f4328cf89e05f2da6b5f64fc427f1856d84d343806c58246cb0d3b9dd"
+    },
+    {
+      "path": "dist/data/buildings-29.js",
+      "bytes": 239615,
+      "sha256": "56b0c2e6f698f058696fd0bd27cbd320eba0dda4b8860d473def13729590f796"
+    },
+    {
+      "path": "dist/data/buildings-3.js",
+      "bytes": 22558,
+      "sha256": "731ac2f779e06d8ab3071a21e94811feb9005ec90e7949f192b61ddd04a6e646"
+    },
+    {
+      "path": "dist/data/buildings-30.js",
+      "bytes": 794103,
+      "sha256": "a3484ef61de1f2e254d09d73090c795fb61c4798023da40495653b491d3e0c78"
+    },
+    {
+      "path": "dist/data/buildings-31.js",
+      "bytes": 293268,
+      "sha256": "c661226061fc58dadffa5fb972f83d83bd266caf313b1eb8116aea1c66658163"
+    },
+    {
+      "path": "dist/data/buildings-32.js",
+      "bytes": 776394,
+      "sha256": "451b67a24174bf66d1fe1883c148f7ce063215659cf6ed1f1afe80d1da8f50a5"
+    },
+    {
+      "path": "dist/data/buildings-33.js",
+      "bytes": 743799,
+      "sha256": "02b56212eac87180856dadfa856d2237702896fbb589ada05b7e9b1ef34b33c4"
+    },
+    {
+      "path": "dist/data/buildings-34.js",
+      "bytes": 650325,
+      "sha256": "264bdafd511923692450fb1c35a8f4dd971f3b5d9ab11af99e50358c4dd97fa6"
+    },
+    {
+      "path": "dist/data/buildings-35.js",
+      "bytes": 1007521,
+      "sha256": "58fe334809c6d7f68c4a9222c4d5c6ed3af6c39778423807b0f1ed563c3e0c1c"
+    },
+    {
+      "path": "dist/data/buildings-36.js",
+      "bytes": 603023,
+      "sha256": "2b07c1f164a5ae28cef18c71771879484418f7f506b112d389644ed6ab1f02db"
+    },
+    {
+      "path": "dist/data/buildings-37.js",
+      "bytes": 1483515,
+      "sha256": "2a37fcc381078abcf73f479fad8b2c52e045b65d13e5e0ab9f3830100e55b6de"
+    },
+    {
+      "path": "dist/data/buildings-38.js",
+      "bytes": 200363,
+      "sha256": "a187b06e2e38f514526d25d2178456ee7188784ca9429fb0bf33ac686e7e84a9"
+    },
+    {
+      "path": "dist/data/buildings-39.js",
+      "bytes": 1357965,
+      "sha256": "2987bd859f761c27b63cede9450617dad80f98f4bcd347c11550545a1385f06a"
+    },
+    {
+      "path": "dist/data/buildings-4.js",
+      "bytes": 33708,
+      "sha256": "73783767ff8b486dae6caaa1a9a35c55e0067874c89139528edc1affab2d66e7"
+    },
+    {
+      "path": "dist/data/buildings-40.js",
+      "bytes": 219054,
+      "sha256": "45fae429e6a7911810597f330028c2dc5443f2294d813810c2af26e98e9f6d2e"
+    },
+    {
+      "path": "dist/data/buildings-41.js",
+      "bytes": 1033837,
+      "sha256": "9670b021a67824865a3368a7d61c80f389596251c249b9b056de5f068f9d12e5"
+    },
+    {
+      "path": "dist/data/buildings-42.js",
+      "bytes": 125989,
+      "sha256": "8dc3431e7936a041e39f5addb25d53c7678861649d83c17f6efe1307334c0f97"
+    },
+    {
+      "path": "dist/data/buildings-43.js",
+      "bytes": 1006587,
+      "sha256": "b5edf550d5cdec7930eb387bc0920902dd3917b34312ac4e3d383c1e1ac75cfc"
+    },
+    {
+      "path": "dist/data/buildings-44.js",
+      "bytes": 87884,
+      "sha256": "7f2471642a1240e5630ad8693d95aee435b93f29bec43f59336d169b2bef7dc5"
+    },
+    {
+      "path": "dist/data/buildings-45.js",
+      "bytes": 804919,
+      "sha256": "bde905f8cb364dbb93b962f24b884b71841468773081623452b81ef0eaffe4d4"
+    },
+    {
+      "path": "dist/data/buildings-46.js",
+      "bytes": 51701,
+      "sha256": "78d5e1285dff87a57cc037b5ddbeaa9db21c98b180c6828ff720ee92ab18138f"
+    },
+    {
+      "path": "dist/data/buildings-47.js",
+      "bytes": 711223,
+      "sha256": "d4625c90626d81b5f1523d2bb1443aeb04586c3a88d6e0fa09a009e705901da2"
+    },
+    {
+      "path": "dist/data/buildings-48.js",
+      "bytes": 97112,
+      "sha256": "d785ff5be9048a200cb1d24e92e39b5ec4d22788ea3c918ec04f6e4049aabecb"
+    },
+    {
+      "path": "dist/data/buildings-49.js",
+      "bytes": 640530,
+      "sha256": "b75919636bd46ef369ba1f90c531aceaadc2a3010dff81a697f5af44fe614f68"
+    },
+    {
+      "path": "dist/data/buildings-5.js",
+      "bytes": 35581,
+      "sha256": "3cb57c20bad2c2b55e886eae849510220e7bf9bb98113d9d1500b09106f1fee7"
+    },
+    {
+      "path": "dist/data/buildings-50.js",
+      "bytes": 103626,
+      "sha256": "762ede27b62213ee511cee261bcc7ddaf12a47d792249ee2fd9b52789a79d86a"
+    },
+    {
+      "path": "dist/data/buildings-51.js",
+      "bytes": 397823,
+      "sha256": "c77135361ab6f7dbdaf466c82aed9a6d244fd210d2ac541c7098b15916e97068"
+    },
+    {
+      "path": "dist/data/buildings-52.js",
+      "bytes": 149652,
+      "sha256": "3b39f1aa922ea77be06f957247e9efca35593b7e15da6f207566f2b071dce9a6"
+    },
+    {
+      "path": "dist/data/buildings-53.js",
+      "bytes": 389464,
+      "sha256": "5d090f72811c3fdd0d7cc34bedc5dcceec3bfd814b2f355fa261083b8e6ca74e"
+    },
+    {
+      "path": "dist/data/buildings-54.js",
+      "bytes": 157191,
+      "sha256": "02ee012bec5bcdaa46e2cfc95356b5b6357ccdf100b7a4bb04e2239e1244ed2e"
+    },
+    {
+      "path": "dist/data/buildings-55.js",
+      "bytes": 223726,
+      "sha256": "322d3801a581edb2d417b985039f70f5d4086d3b15bb2ebdfd8b3ae248230dba"
+    },
+    {
+      "path": "dist/data/buildings-56.js",
+      "bytes": 253450,
+      "sha256": "08fa741b51329911968e08c970846d37ce10b684d465ab25af23f2f0a8734121"
+    },
+    {
+      "path": "dist/data/buildings-57.js",
+      "bytes": 247857,
+      "sha256": "e0840c15eab4719f4a4b4f7d46409725bdb02bc6984b624652b5199d8f7540cf"
+    },
+    {
+      "path": "dist/data/buildings-58.js",
+      "bytes": 158597,
+      "sha256": "f2cb8e88f6239a9369f61f7613f6d86a96c4614352be4dff9e0cb21fd863229c"
+    },
+    {
+      "path": "dist/data/buildings-59.js",
+      "bytes": 332110,
+      "sha256": "87463907fd157db3424b3eb777d8d96478d489aa77605e67de825d93fc083345"
+    },
+    {
+      "path": "dist/data/buildings-6.js",
+      "bytes": 119477,
+      "sha256": "2184b83ad9eb8b47dc9725686529144cdf3ec2fb76e2d9bed7f41b4adaca7a73"
+    },
+    {
+      "path": "dist/data/buildings-60.js",
+      "bytes": 148437,
+      "sha256": "dd53d949194c87a5e5c12058423d124a46d4682dc2e0333c0b63e8d0ac3cd87c"
+    },
+    {
+      "path": "dist/data/buildings-61.js",
+      "bytes": 531835,
+      "sha256": "e2edc21e5abc481712bb6868cd5a7cd1d3e319adfc4db85149bcd5d7d0523d09"
+    },
+    {
+      "path": "dist/data/buildings-62.js",
+      "bytes": 140982,
+      "sha256": "f4ee3c4f1b6f344ed664d6a85a2dfcc3e6fc4cec4d834ad0b351b2d3355030b2"
+    },
+    {
+      "path": "dist/data/buildings-63.js",
+      "bytes": 396125,
+      "sha256": "a311bfa6f8791b8fe14deabaa9466658ad594c5eaacc4467fb18e715551e5cc1"
+    },
+    {
+      "path": "dist/data/buildings-64.js",
+      "bytes": 111274,
+      "sha256": "8fed85841051e38f1222c47d2f6a14c05ba8e1dd0ec8abfffa4ac7bec8522c36"
+    },
+    {
+      "path": "dist/data/buildings-65.js",
+      "bytes": 364306,
+      "sha256": "f1cfa1187411990552596e73d6771a7375d88ae54e4d2b989fc442573bf27232"
+    },
+    {
+      "path": "dist/data/buildings-66.js",
+      "bytes": 57613,
+      "sha256": "366e99c114c601667c840f937d09cc7ff4ad0753173acfca4e05da147f94f963"
+    },
+    {
+      "path": "dist/data/buildings-67.js",
+      "bytes": 358254,
+      "sha256": "3fe4de93e778da360f9bbbc566e831d936000228bd60d8ae1795782a21dd99e7"
+    },
+    {
+      "path": "dist/data/buildings-68.js",
+      "bytes": 314509,
+      "sha256": "3dc563870435ac420d669d79cba60e382eeb1f30e0fe376ae74697c83823e588"
+    },
+    {
+      "path": "dist/data/buildings-69.js",
+      "bytes": 186135,
+      "sha256": "6e9be029994477b62a1e98d5781255cea4aded8ce59f0b373a8bde43fb1ef7f3"
+    },
+    {
+      "path": "dist/data/buildings-7.js",
+      "bytes": 70464,
+      "sha256": "b0e0eecba74076976ab54a870242940d8c8ea7e8c7b8d53476e029ac91e7f161"
+    },
+    {
+      "path": "dist/data/buildings-70.js",
+      "bytes": 363461,
+      "sha256": "17a785a778b64ad5917efa28aded0832a5d381e42f4423f0fa384c2ec123dd2b"
+    },
+    {
+      "path": "dist/data/buildings-71.js",
+      "bytes": 255607,
+      "sha256": "c0728df3df25f3025c5d68b875fcff586243b0fab12ea3cb67c0f734ae12094f"
+    },
+    {
+      "path": "dist/data/buildings-72.js",
+      "bytes": 271426,
+      "sha256": "a52e10e50130ab49539af4b562727243be75a66d215ee332a26376476a7e7929"
+    },
+    {
+      "path": "dist/data/buildings-73.js",
+      "bytes": 251931,
+      "sha256": "925b923824f00d07505618ce8c673b5f24b649611b0abf146aa1d78dd51b992b"
+    },
+    {
+      "path": "dist/data/buildings-74.js",
+      "bytes": 267986,
+      "sha256": "e619ae9f1dbc0f78dd411fc7e7c9186bbe732f5721a7775f7305aed69c9a4fee"
+    },
+    {
+      "path": "dist/data/buildings-75.js",
+      "bytes": 213753,
+      "sha256": "5424942ba6158a3f9c3bd05698ead1036204dfbe7c67f9e5c6bbf8e1f3a8d8d3"
+    },
+    {
+      "path": "dist/data/buildings-76.js",
+      "bytes": 211052,
+      "sha256": "4e9e31278b2c67f1f2aa9abcad999d23cb288073ace928e65c6ddad879c7a01d"
+    },
+    {
+      "path": "dist/data/buildings-77.js",
+      "bytes": 169698,
+      "sha256": "5dc87754056f3e391dd443d01efb8a33072d6133b8450bd22dcdc60b6e326f6b"
+    },
+    {
+      "path": "dist/data/buildings-78.js",
+      "bytes": 173901,
+      "sha256": "effbf4b71269986323ff9a188b9d86c50b0ce1291d8973cb0fe48cd7d28e02a1"
+    },
+    {
+      "path": "dist/data/buildings-79.js",
+      "bytes": 154910,
+      "sha256": "6a233f9ebb5f739b409adb4df9cc4235aed0ed0605510c1c3a37888c5a23bc64"
+    },
+    {
+      "path": "dist/data/buildings-8.js",
+      "bytes": 114630,
+      "sha256": "e1da1b7235f4654383a9c21f170ab6241b11e574e2e7b62ec20b2e1c269ec17b"
+    },
+    {
+      "path": "dist/data/buildings-80.js",
+      "bytes": 151262,
+      "sha256": "7115174ebb923213f4458078e11e48591645679b206bb12072ca7e88cec95224"
+    },
+    {
+      "path": "dist/data/buildings-81.js",
+      "bytes": 115173,
+      "sha256": "5fccebd658008b3f9de8acaac747a4ee3476731c6eacf1b5c97c56a7ece66b62"
+    },
+    {
+      "path": "dist/data/buildings-82.js",
+      "bytes": 84288,
+      "sha256": "46f9461450314d420fbdf8a728b08ca32e39c37b6ba677013b01427db2868847"
+    },
+    {
+      "path": "dist/data/buildings-83.js",
+      "bytes": 38237,
+      "sha256": "8ed991e037048e74397760aaf8018ad9a47d8d03736640487f5b66704a0604c2"
+    },
+    {
+      "path": "dist/data/buildings-9.js",
+      "bytes": 89204,
+      "sha256": "5796ef806d39413a69b9209b30acb3a28abc290f81af4cd021cd4740512d4fe9"
+    },
+    {
+      "path": "dist/data/grid.js",
+      "bytes": 941377,
+      "sha256": "746a30a89851490e977f6b97acbc59f777d4cddee94f9dd7ebd5cf2c6e5ac662"
+    },
+    {
+      "path": "dist/data/meta.js",
+      "bytes": 353,
+      "sha256": "2b37dbbd87c179b36f511ce3d6ff0120e6ccdba7c37f9a1f33ff327858c440bd"
+    },
+    {
+      "path": "dist/index.html",
+      "bytes": 6656,
+      "sha256": "e68df03cebc6f788cced7096ce3094cf949157a92cd0346ab456d2bb19be00b1"
+    },
+    {
+      "path": "dist/style.css",
+      "bytes": 8411,
+      "sha256": "ff8aac34322dab15d174a97d7212c733e76b410fa2e0b6815a019706d646cf4f"
+    },
+    {
+      "path": "dist/vendor/LICENSE",
+      "bytes": 1395,
+      "sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb"
+    },
+    {
+      "path": "dist/vendor/leaflet.css",
+      "bytes": 14806,
+      "sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6"
+    },
+    {
+      "path": "dist/vendor/leaflet.js",
+      "bytes": 147557,
+      "sha256": "3104b526504d0d61fd3099a4521e87f732ccc3174dec54e08de6ba8bde3e15ff"
+    },
+    {
+      "path": "prepare-audit-data.py",
+      "bytes": 4397,
+      "sha256": "ceaa6b488bf71473884f238c8093786e953cd675905293abb42c6c88038ca2c3"
+    },
+    {
+      "path": "scripts/build_terrain.py",
+      "bytes": 8493,
+      "sha256": "ee98516b1029f7385cafdbc038a87f24b48701949deba32ae31da6988d2a9dba"
+    }
+  ]
+}
