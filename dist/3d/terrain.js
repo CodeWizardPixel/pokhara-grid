@@ -286,8 +286,11 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const mastGeometry = new THREE.CylinderGeometry(.018, .075, .57, 4);
   const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x8090a9 });
   const antennaGeometry = new THREE.BoxGeometry(.126, .078, .094);
+  const mastEdges = new THREE.EdgesGeometry(mastGeometry);
+  const antennaEdges = new THREE.EdgesGeometry(antennaGeometry);
+  const towerLine = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .78, depthWrite: false });
   const antennaOutline = new THREE.LineSegments(
-    new THREE.EdgesGeometry(antennaGeometry),
+    antennaEdges,
     new THREE.LineBasicMaterial({ color: 0xffffff }),
   );
   antennaOutline.scale.setScalar(1.02);
@@ -303,11 +306,13 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     const group = new THREE.Group();
     group.position.set(x, surfaceHeight(x, z), z);
     const mast = new THREE.Mesh(mastGeometry, mastMaterial);
+    mast.add(new THREE.LineSegments(mastEdges, towerLine));
     mast.position.y = .282;
     group.add(mast);
     const antennas = NETWORK_LAYERS.filter(({ key }) => site.years["2026"][key] || site.years["2031"][key])
       .map(layer => {
         const mesh = new THREE.Mesh(antennaGeometry, materials[layer.key]);
+        mesh.add(new THREE.LineSegments(antennaEdges, towerLine));
         mesh.userData.layer = layer;
         group.add(mesh);
         return { mesh, layer };
@@ -409,7 +414,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
 
   function drawFrame() {
     renderPending = false;
-    const towerScale = Math.max(.17, 1 / Math.max(1, camera.zoom));
+    const towerScale = 1.5 * Math.max(.17, 1 / Math.max(1, camera.zoom));
     for (const tower of towers) {
       if (tower.group.visible) tower.group.scale.setScalar(towerScale);
     }
