@@ -240,7 +240,6 @@ body.terrain-page {
   line-height: 1.55;
 }
 .network-section { border-color: #424056; }
-.network-provisional { margin: 0; color: var(--primary); font-size: .8rem; line-height: 1.4; }
 
 .view-options {
   display: flex;
@@ -421,16 +420,34 @@ body.terrain-page {
   .terrain-page button:hover, .terrain-page button:active { transform: none; }
 }
 
-#coverage-layer {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
+.coverage-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.coverage-summary::-webkit-details-marker { display: none; }
+.coverage-summary strong { font-size: 1.1rem; }
+.coverage-summary span { color: var(--primary); font-size: .83rem; }
+.coverage-summary::after { content: "⌄"; color: var(--primary); }
+.coverage-panel[open] .coverage-summary::after { transform: rotate(180deg); }
+.coverage-options { display: grid; gap: 5px; padding-top: 14px; }
+.coverage-option {
   min-height: 40px;
-  padding: 6px 10px;
+  padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
+  border-radius: 8px;
+  background: var(--surface-strong);
   color: var(--text);
   font: inherit;
-  color-scheme: dark;
+  text-align: left;
+}
+.coverage-option:hover:enabled { border-color: var(--primary); }
+.coverage-option[aria-pressed="true"] { border-color: var(--accent); background: #282237; }
+.coverage-summary:focus-visible, .coverage-option:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
