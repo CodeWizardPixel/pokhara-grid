@@ -203,6 +203,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
     for (const layer of NETWORK_LAYERS) {
       const expected = summary.by_layer.find(entry => entry.layer === layer.name)?.installations;
       $("count-" + layer.key).textContent = number(expected ?? 0);
+      $("layer-" + layer.key).closest("label").classList.toggle("is-inactive", !network.enabled.has(layer.key));
     }
     for (const year of ["2026", "2031"]) {
       $("network-" + year).setAttribute("aria-pressed", year === network.year ? "true" : "false");
@@ -221,11 +222,16 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
       networkSites.filter(site => site.years[network.year][layer.key]).length ===
       summary.by_layer.find(entry => entry.layer === layer.name)?.installations
     );
-    $("network-status").textContent = unmapped.length
+    const status = $("network-status");
+    status.classList.toggle("is-empty", visible === 0);
+    status.classList.toggle("is-error", unmapped.length > 0 || !consistent);
+    status.textContent = unmapped.length
       ? "Не найдены ячейки для " + unmapped.length + " площадок."
-      : consistent
-        ? "Источник: IT_Lab3/part8/results. План предварительный."
-        : "Внимание: не совпадают координаты и сводные показатели.";
+      : !consistent
+        ? "Число площадок не совпадает с исходной сводкой. Проверьте выгрузку."
+        : visible === 0
+          ? "Площадки не отображаются. Включите хотя бы один слой сети."
+          : "Источник: IT_Lab3/part8/results. План предварительный.";
 
     const station = selected && networkIndex.get(selected.id);
     const stationAvailable = station && NETWORK_LAYERS.some(layer => station.years[network.year][layer.key]);
@@ -443,7 +449,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   message.hidden = true;
 
   renderer.domElement.addEventListener("webglcontextlost", () => {
-    message.textContent = "Графический контекст потерян. Обнови страницу или открой версию 1.";
+    message.textContent = "Графический контекст потерян. Обновите страницу для восстановления 3D-карты.";
     message.hidden = false;
   });
 }
