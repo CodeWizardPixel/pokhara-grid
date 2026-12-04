@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { ReliefCanvas } from "./relief-canvas.js?v=legend-1";
 import { createBuildings, terrainProjection } from "./buildings.js?v=full-sinr-1";
-import { createCoverage } from "./coverage.js?v=full-sinr-1";
+import { createCoverage } from "./coverage.js?v=radius3-1";
 
 const $ = id => document.getElementById(id);
 const surface = $("surface");
@@ -251,7 +251,9 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const atPoint = makeCellIndex(data.cells);
   const exaggeration = 1.7;
   const project = terrainProjection(projection);
-  const coverageLayer = $("coverage-layer");
+  const coveragePanel = $("coverage-panel");
+  const coverageCurrent = $("coverage-current");
+  const coverageButtons = [...document.querySelectorAll(".coverage-option")];
   let selectedTower = null;
   let selectedLayer = null;
   const showCoverage = createCoverage(texture, data, $("coverage-legend"), render);
@@ -465,7 +467,10 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   function selectBlock(tower, layer) {
     selectedTower = tower;
     selectedLayer = layer;
-    coverageLayer.value = tower ? "" : (layer?.key ?? "");
+    coverageCurrent.textContent = layer ? layer.name + (tower ? " · радиоблок" : "") : "Без SINR";
+    for (const button of coverageButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.layer === (layer?.key ?? "")));
+    }
     updateLegend();
     void showCoverage(tower, layer, network.year);
   }
@@ -481,10 +486,13 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   $("reset-view").addEventListener("click", () => setView("angle"));
   $("zoom-in").addEventListener("click", () => zoom(1.3));
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
-  coverageLayer.addEventListener("change", () => {
-    const layer = NETWORK_LAYERS.find(layer => layer.key === coverageLayer.value);
-    selectBlock(null, layer ?? null);
-  });
+  for (const button of coverageButtons) {
+    button.addEventListener("click", () => {
+      const layer = NETWORK_LAYERS.find(layer => layer.key === button.dataset.layer);
+      selectBlock(null, layer ?? null);
+      coveragePanel.open = false;
+    });
+  }
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let hoverPoint = null;
@@ -559,7 +567,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   setView("angle");
   changeNetwork();
   for (const element of document.querySelectorAll(".terrain-page [disabled]")) element.disabled = false;
-  coverageLayer.disabled = !gl;
+  for (const button of coverageButtons) button.disabled = !gl;
   message.hidden = true;
 
   renderer.domElement.addEventListener("webglcontextlost", () => {
