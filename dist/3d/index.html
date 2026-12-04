@@ -9,10 +9,10 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=layers-always-1">
+  <link rel="stylesheet" href="terrain.css?v=radius3-dropdown-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script defer src="../data/meta.js"></script>
-  <script type="module" src="terrain.js?v=layers-always-1"></script>
+  <script type="module" src="terrain.js?v=radius3-dropdown-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -48,7 +48,6 @@
     <aside id="network-panel" class="terrain-panel" aria-label="Управление отображением и план сети">
       <section class="panel-section network-section" id="network-plan" tabindex="-1" aria-label="Расчётное размещение базовых станций">
         <h2>План сети</h2>
-        <p class="network-provisional">Предварительная выгрузка IT_Lab3</p>
         <div class="view-options network-years" role="group" aria-label="Год планирования">
           <button type="button" id="network-2026" aria-pressed="true">2026</button>
           <button type="button" id="network-2031" aria-pressed="false">2031</button>
@@ -69,14 +68,18 @@
       </section>
 
       <section class="panel-section">
-        <h2>Покрытие слоя</h2>
-        <label for="coverage-layer">Диапазон для карты SINR</label>
-        <select id="coverage-layer" disabled>
-          <option value="">Не выбрано</option>
-          <option value="b8">LTE B8</option>
-          <option value="b7">LTE B7</option>
-          <option value="n41">NR n41</option>
-        </select>
+        <details id="coverage-panel" class="coverage-panel">
+          <summary class="coverage-summary">
+            <strong>Карта SINR</strong>
+            <span id="coverage-current">Без SINR</span>
+          </summary>
+          <div class="coverage-options" role="group" aria-label="Выбор карты SINR">
+            <button type="button" class="coverage-option" data-layer="" aria-pressed="true">Без SINR</button>
+            <button type="button" class="coverage-option" data-layer="b8" aria-pressed="false">LTE B8</button>
+            <button type="button" class="coverage-option" data-layer="b7" aria-pressed="false">LTE B7</button>
+            <button type="button" class="coverage-option" data-layer="n41" aria-pressed="false">NR n41</button>
+          </div>
+        </details>
       </section>
 
     </aside>
