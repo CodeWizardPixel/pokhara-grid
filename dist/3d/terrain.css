@@ -17,6 +17,7 @@ body.terrain-page {
   --surface: #111722;
   --surface-strong: #1b2230;
   --nav-height: 72px;
+  --sidebar-width: 350px;
   --corner: 14px;
   --shadow: 0 12px 32px rgb(0 0 0 / 24%);
   margin: 0;
@@ -75,27 +76,49 @@ body.terrain-page {
   font-weight: 400;
 }
 .brand-separator { color: var(--accent); margin: 0 4px; font-weight: 400; }
-.top-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--primary);
-  font-size: .85rem;
-  white-space: nowrap;
-}
-.top-meta-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
 .terrain-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
   height: calc(100dvh - var(--nav-height));
   min-height: 580px;
+  overflow: hidden;
+  transition: grid-template-columns .24s ease;
 }
+.terrain-page.sidebar-collapsed .terrain-layout {
+  grid-template-columns: minmax(0, 1fr) 0px;
+}
+.panel-toggle {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--nav-height) + 20px);
+  right: var(--sidebar-width);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: -3px 4px 14px rgb(0 0 0 / 18%);
+  cursor: pointer;
+  transition: right .24s ease, background .18s ease;
+}
+.panel-toggle:hover { background: var(--surface-strong); }
+.panel-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .24s ease;
+}
+.terrain-page.sidebar-collapsed .panel-toggle { right: 0; }
+.terrain-page.sidebar-collapsed .panel-toggle svg { transform: rotate(180deg); }
 .terrain-stage {
   position: relative;
   isolation: isolate;
@@ -113,34 +136,6 @@ body.terrain-page {
 .surface canvas { display: block; touch-action: none; cursor: grab; }
 .surface canvas:active { cursor: grabbing; }
 .surface img { object-fit: contain; }
-
-.map-heading {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  width: max-content;
-  max-width: min(525px, calc(100% - 48px));
-  padding: 22px 26px;
-  border: 1px solid var(--line);
-  border-radius: var(--corner);
-  background: rgb(9 12 16 / 94%);
-  box-shadow: var(--shadow);
-  pointer-events: none;
-}
-.map-heading h2 {
-  margin: 0;
-  color: var(--text);
-  font-size: clamp(2rem, 3.2vw, 3.158rem);
-  line-height: 1.06;
-  letter-spacing: -.025em;
-  text-wrap: balance;
-}
-.map-heading p {
-  margin: 10px 0 0;
-  color: var(--primary);
-  font-size: .91rem;
-  line-height: 1.42;
-}
 
 .terrain-message {
   position: absolute;
@@ -235,6 +230,14 @@ body.terrain-page {
   padding: 22px 18px 20px;
   border-left: 1px solid var(--line);
   background: #0e1219;
+  width: var(--sidebar-width);
+  min-width: 0;
+  transition: transform .24s ease, visibility 0s linear 0s;
+}
+.terrain-page.sidebar-collapsed .terrain-panel {
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .24s ease, visibility 0s linear .24s;
 }
 .panel-section {
   margin-bottom: 16px;
@@ -377,18 +380,6 @@ body.terrain-page {
 }
 #network-status.is-error { border: 1px solid var(--accent); }
 
-.height-control {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 9px 5px;
-  margin-top: 16px;
-  color: var(--primary);
-  font-size: .87rem;
-}
-.height-control output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-.height-control input { grid-column: 1 / -1; margin: 0; accent-color: var(--accent); cursor: pointer; }
-
 .cell-search { margin-bottom: 11px; }
 .cell-search label { display: block; margin-bottom: 7px; color: var(--primary); font-size: .86rem; }
 .cell-search div { display: flex; gap: 8px; }
@@ -497,25 +488,39 @@ body.terrain-page {
 #network-plan { scroll-margin-top: 24px; }
 
 @media (max-width: 1000px) {
-  .terrain-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .terrain-page { --sidebar-width: 320px; }
   .terrain-panel { padding: 15px 13px; }
   .panel-section { padding: 15px; }
 }
 @media (max-width: 700px) {
-  .terrain-page { --nav-height: 64px; }
+  .terrain-page {
+    --nav-height: 64px;
+    --sidebar-width: min(360px, calc(100vw - 48px));
+  }
   .terrain-page .top { min-height: var(--nav-height); padding: 8px 14px; }
   .terrain-page .brand-mark { width: 34px; height: 34px; }
   .terrain-page .brand-mark svg { width: 23px; height: 23px; }
   .terrain-page .brand h1 { font-size: 1rem; }
   .terrain-page .brand p { font-size: .72rem; }
-  .top-meta { display: none; }
-  .terrain-layout { display: flex; flex-direction: column; height: auto; min-height: 0; }
-  .terrain-stage { height: clamp(425px, 66dvh, 680px); flex: none; }
-  .terrain-panel { overflow: visible; padding: 16px; border-left: 0; border-top: 1px solid var(--line); }
+  .terrain-layout {
+    display: block;
+    height: calc(100dvh - var(--nav-height));
+    min-height: 0;
+  }
+  .terrain-stage { height: 100%; }
+  .terrain-panel {
+    position: fixed;
+    z-index: 20;
+    top: var(--nav-height);
+    right: 0;
+    height: calc(100dvh - var(--nav-height));
+    overflow: auto;
+    padding: 16px;
+    border-left: 1px solid var(--line);
+    border-top: 0;
+    box-shadow: -12px 0 32px rgb(0 0 0 / 28%);
+  }
   .panel-section { padding: 18px; }
-  .map-heading { top: 12px; left: 12px; max-width: calc(100% - 24px); padding: 15px 17px; }
-  .map-heading h2 { font-size: 1.85rem; }
-  .map-heading p { margin-top: 6px; font-size: .78rem; }
   .terrain-controls { right: 10px; bottom: 95px; }
   .terrain-controls button { width: 44px; height: 44px; }
   .terrain-legend {
@@ -537,6 +542,6 @@ body.terrain-page {
   .network-metrics dt { max-width: 65%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .terrain-page button, .network-layers label { transition: none; }
+  .terrain-page button, .network-layers label, .terrain-layout, .terrain-panel, .panel-toggle, .panel-toggle svg { transition: none; }
   .terrain-page button:hover, .terrain-page button:active { transform: none; }
 }
