@@ -491,17 +491,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
       const layer = NETWORK_LAYERS.find(layer => layer.key === radio.value);
       selectBlock(null, layer ?? null);
     });
-    radio.addEventListener("click", () => {
-      coveragePanel.open = false;
-      coveragePanel.querySelector("summary").focus({ preventScroll: true });
-    });
   }
-  coveragePanel.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !coveragePanel.open) return;
-    coveragePanel.open = false;
-    coveragePanel.querySelector("summary").focus({ preventScroll: true });
-    event.stopPropagation();
-  });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let hoverPoint = null;
