@@ -85,7 +85,7 @@ export function createCoverage(texture, terrain, legend, render) {
       context.drawImage(tile, x, y, width, height);
       context.restore();
       texture.needsUpdate = true;
-      legend.textContent = layer.name + " · " + year + (tower ? " · вокруг радиоблока, радиус 3 км" : " · Весь слой") + " · SINR сети DL, дБ";
+      legend.textContent = layer.name + " · " + year + (tower ? "" : " · Весь слой") + " · SINR сети DL, дБ";
       const scale = document.createElement("small");
       scale.className = "sinr-scale";
       scale.style.backgroundImage = gradient;
