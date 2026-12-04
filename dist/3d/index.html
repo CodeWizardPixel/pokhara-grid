@@ -9,9 +9,9 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=palette-2">
+  <link rel="stylesheet" href="terrain.css?v=sidebar-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script type="module" src="terrain.js?v=palette-2"></script>
+  <script type="module" src="terrain.js?v=sidebar-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -20,16 +20,17 @@
       <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
       <div><h1>Покхара <span class="brand-separator">/</span> радиопланирование</h1><p>LTE + 5G NR · лабораторная работа № 3</p></div>
     </div>
-    <div class="top-meta" aria-label="Режим карты"><span class="top-meta-dot" aria-hidden="true"></span>Интерактивная 3D-карта</div>
   </header>
+
+  <button id="panel-toggle" class="panel-toggle" type="button"
+    aria-controls="network-panel" aria-expanded="true"
+    aria-label="Скрыть боковую панель" title="Скрыть боковую панель">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
 
   <main class="terrain-layout">
     <section class="terrain-stage" aria-label="Трёхмерная карта муниципалитета">
       <div id="surface" class="surface" aria-label="Рельеф Покхары с сеткой ячеек"></div>
-      <div class="map-heading">
-        <h2>Сводный план сети</h2>
-        <p>Размещение базовых станций на рельефе Покхары</p>
-      </div>
       <div id="map-message" class="terrain-message" role="status">Загружаю рельеф…</div>
       <div id="map-tooltip" class="terrain-tooltip" hidden></div>
       <div class="terrain-controls" aria-label="Камера">
@@ -52,7 +53,7 @@
       </div>
     </section>
 
-    <aside class="terrain-panel" aria-label="Управление отображением и данные ячейки">
+    <aside id="network-panel" class="terrain-panel" aria-label="Управление отображением и данные ячейки">
       <section class="panel-section network-section" id="network-plan" tabindex="-1" aria-label="Расчётное размещение базовых станций">
         <h2>План сети</h2>
         <p class="network-provisional">Предварительная выгрузка IT_Lab3</p>
@@ -82,10 +83,6 @@
           <button id="view-angle" type="button" aria-pressed="true" disabled>Под углом</button>
           <button id="view-top" type="button" aria-pressed="false" disabled>Сверху</button>
         </div>
-        <label class="height-control">
-          <span>Масштаб высот</span><output id="height-value" for="height-scale">×1,7</output>
-          <input id="height-scale" type="range" min="1" max="3" value="1.7" step="0.1" disabled>
-        </label>
       </section>
 
       <section class="panel-section">
