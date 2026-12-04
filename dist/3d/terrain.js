@@ -6,6 +6,35 @@ const $ = id => document.getElementById(id);
 const surface = $("surface");
 const message = $("map-message");
 const audited = new Set([905, 906, 941, 1097, 1439]);
+const panelToggle = $("panel-toggle");
+const networkPanel = $("network-panel");
+const mobileLayout = window.matchMedia("(max-width: 700px)");
+
+function setPanelCollapsed(collapsed) {
+  document.body.classList.toggle("sidebar-collapsed", collapsed);
+  networkPanel.inert = collapsed;
+  networkPanel.setAttribute("aria-hidden", String(collapsed));
+  panelToggle.setAttribute("aria-expanded", String(!collapsed));
+  const label = collapsed ? "Показать боковую панель" : "Скрыть боковую панель";
+  panelToggle.setAttribute("aria-label", label);
+  panelToggle.title = label;
+}
+
+setPanelCollapsed(mobileLayout.matches);
+panelToggle.addEventListener("click", () => {
+  setPanelCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+});
+mobileLayout.addEventListener("change", event => {
+  setPanelCollapsed(event.matches);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !document.body.classList.contains("sidebar-collapsed")) {
+    setPanelCollapsed(true);
+    panelToggle.focus();
+  }
+});
+
+
 const number = (value, digits = 0) => value.toLocaleString("ru-RU", {
   minimumFractionDigits: digits,
   maximumFractionDigits: digits,
@@ -223,7 +252,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   const atPoint = makeCellIndex(data.cells);
   const tooltip = $("map-tooltip");
   const selectionLine = new THREE.LineBasicMaterial({ color: 0xa5b1cb, depthTest: true });
-  let exaggeration = Number($("height-scale").value);
+  const exaggeration = 1.7;
   let selected = null;
   let mode = "angle";
   let pointerStart = null;
@@ -473,14 +502,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary) {
   $("zoom-in").addEventListener("click", () => zoom(1.3));
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
   $("clear-cell").addEventListener("click", () => select(null));
-  $("height-scale").addEventListener("input", event => {
-    exaggeration = Number(event.target.value);
-    terrain.scale.y = exaggeration;
-    $("height-value").textContent = "×" + number(exaggeration, 1);
-    drawSelection();
-    updateSiteMarkers();
-    render();
-  });
   $("cell-search").addEventListener("submit", event => {
     event.preventDefault();
     const cell = cells.get(Number($("cell-number").value));
