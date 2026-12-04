@@ -286,6 +286,11 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const mastGeometry = new THREE.CylinderGeometry(.018, .075, .57, 4);
   const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x8090a9 });
   const antennaGeometry = new THREE.BoxGeometry(.126, .078, .094);
+  const antennaOutline = new THREE.LineSegments(
+    new THREE.EdgesGeometry(antennaGeometry),
+    new THREE.LineBasicMaterial({ color: 0xffffff }),
+  );
+  antennaOutline.scale.setScalar(1.02);
   const materials = Object.fromEntries(NETWORK_LAYERS.map(layer => [
     layer.key, new THREE.MeshStandardMaterial({ color: layer.color, roughness: .48 }),
   ]));
@@ -313,6 +318,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     towers.push(tower);
   }
 
+  let visibleParts = [];
   function updateTowers() {
     for (const tower of towers) {
       let level = 0;
@@ -322,6 +328,8 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
       }
       tower.group.visible = level > 0;
     }
+    visibleParts = gl ? towers.filter(tower => tower.group.visible)
+      .flatMap(tower => tower.group.children.filter(part => part.visible)) : [];
   }
 
   function updateNetworkPanel() {
@@ -405,6 +413,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     for (const tower of towers) {
       if (tower.group.visible) tower.group.scale.setScalar(towerScale);
     }
+    updateAntennaHover();
     updateBuildings?.(camera, controls.target, buildingToggle.checked);
     renderer.render(scene, camera);
     $("north-arrow").style.transform = "rotate(" + (controls.getAzimuthalAngle() * 180 / Math.PI) + "deg)";
@@ -529,22 +538,62 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  let hoverPoint = null;
+
+  function setMapRay(x, y) {
+    const rect = canvas.getBoundingClientRect();
+    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return false;
+    pointer.set(2 * (x - rect.left) / rect.width - 1, 1 - 2 * (y - rect.top) / rect.height);
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld();
+    raycaster.setFromCamera(pointer, camera);
+    return true;
+  }
+
+  function updateAntennaHover() {
+    let antenna = null;
+    if (hoverPoint && setMapRay(...hoverPoint)) {
+      const hit = raycaster.intersectObjects(visibleParts, false)[0];
+      if (hit?.object.userData.layer) {
+        const ground = raycaster.intersectObject(terrain, false)[0];
+        if (!ground || hit.distance <= ground.distance) antenna = hit.object;
+      }
+    }
+    if (antenna === antennaOutline.parent) return;
+    antennaOutline.removeFromParent();
+    if (antenna) antenna.add(antennaOutline);
+    canvas.style.cursor = antenna ? "pointer" : "";
+  }
+
+  function clearHover() {
+    hoverPoint = null;
+    render();
+  }
+
+  canvas.addEventListener("pointermove", event => {
+    if (!gl || !event.isPrimary) return;
+    hoverPoint = event.pointerType !== "touch" && !event.buttons ? [event.clientX, event.clientY] : null;
+    render();
+  });
+  canvas.addEventListener("pointerleave", clearHover);
   renderer.domElement.addEventListener("pointerdown", event => {
+    clearHover();
     pointerStart = event.isPrimary && event.button === 0 ? [event.clientX, event.clientY] : null;
   });
-  renderer.domElement.addEventListener("pointercancel", () => { pointerStart = null; });
+  renderer.domElement.addEventListener("pointercancel", () => {
+    pointerStart = null;
+    clearHover();
+  });
   renderer.domElement.addEventListener("pointerup", event => {
     const start = pointerStart;
     pointerStart = null;
+    if (gl && event.isPrimary && event.pointerType !== "touch" && !event.buttons) {
+      hoverPoint = [event.clientX, event.clientY];
+      render();
+    }
     if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return;
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.set(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
-    camera.updateMatrixWorld();
-    terrain.updateMatrixWorld();
-    raycaster.setFromCamera(pointer, camera);
+    if (!setMapRay(event.clientX, event.clientY)) return;
     const hit = raycaster.intersectObject(terrain, false)[0];
-    const visibleParts = gl ? towers.filter(tower => tower.group.visible)
-      .flatMap(tower => tower.group.children.filter(part => part.visible)) : [];
     const stationHit = raycaster.intersectObjects(visibleParts, false)[0];
     const tower = stationHit && (!hit || stationHit.distance <= hit.distance)
       ? stationHit.object.userData.tower : null;
