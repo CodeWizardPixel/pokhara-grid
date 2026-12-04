@@ -312,7 +312,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     const antennas = NETWORK_LAYERS.filter(({ key }) => site.years["2026"][key] || site.years["2031"][key])
       .map(layer => {
         const mesh = new THREE.Mesh(antennaGeometry, materials[layer.key]);
-        mesh.add(new THREE.LineSegments(antennaEdges, towerLine));
         mesh.userData.layer = layer;
         group.add(mesh);
         return { mesh, layer };
