@@ -361,8 +361,9 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
         ? "Число площадок не совпадает с исходной сводкой. Проверьте выгрузку."
         : visible === 0
           ? "Площадки не отображаются. Включите хотя бы один слой сети."
-          : "Источник: IT_Lab3/part8/results. План предварительный.";
+          : "";
 
+    status.hidden = !status.textContent;
   }
 
   function changeNetwork() {
@@ -491,7 +492,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
   coverageLayer.addEventListener("change", () => {
     const layer = NETWORK_LAYERS.find(layer => layer.key === coverageLayer.value);
-    if (layer) setView("angle");
     selectBlock(null, layer ?? null);
   });
   const raycaster = new THREE.Raycaster();
