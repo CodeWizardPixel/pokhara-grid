@@ -307,7 +307,7 @@
 
 .network-provisional {
   margin: 0;
-  color: #77877b;
+  color: #5a6c61;
   font-size: .76rem;
   line-height: 1.4;
 }
@@ -838,12 +838,15 @@
 }
 
 .network-layers label.is-inactive {
-  color: #84938a;
+  color: #5a6c61;
 }
 
-.network-layers label.is-inactive i,
+.network-layers label.is-inactive i {
+  opacity: .55;
+}
+
 .network-layers label.is-inactive strong {
-  opacity: .45;
+  opacity: .9;
 }
 
 #network-status.is-empty,
