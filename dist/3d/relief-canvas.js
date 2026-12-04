@@ -76,7 +76,8 @@ export class ReliefCanvas {
     scene.updateMatrixWorld();
     camera.updateMatrixWorld();
     this.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    this.frame.data.fill(255);
+    // Same dark canvas ground as the WebGL scene (#090c10), including alpha.
+    new Uint32Array(this.frame.data.buffer).fill(0xff100c09);
     this.depth.fill(Infinity);
 
     const scale = this.terrain.scale.y;
@@ -128,7 +129,9 @@ export class ReliefCanvas {
           pixels[color + 1] = this.texels[texel + 1] * shade;
           pixels[color + 2] = this.texels[texel + 2] * shade;
         } else {
-          pixels[color] = pixels[color + 1] = pixels[color + 2] = 228;
+          pixels[color] = 18;
+          pixels[color + 1] = 25;
+          pixels[color + 2] = 37;
         }
       }
     }
@@ -138,7 +141,7 @@ export class ReliefCanvas {
     const projected = new Float32Array(3);
     const ctx = this.context;
     ctx.lineWidth = 1.7;
-    ctx.strokeStyle = "#123e32";
+    ctx.strokeStyle = "#a5b1cb";
     for (const line of this.highlight.children) {
       const points = line.geometry.attributes.position;
       ctx.beginPath();
