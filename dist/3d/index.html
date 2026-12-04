@@ -9,10 +9,10 @@
   <meta name="description" content="Интерактивная 3D-карта расчётного размещения LTE B8, LTE B7 и 5G NR n41 в Покхаре на 2026 и 2031 годы.">
   <title>Покхара · Радиочастотное планирование LTE и 5G NR</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="terrain.css?v=radius3-dropdown-1">
+  <link rel="stylesheet" href="terrain.css?v=sinr-picker-1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script defer src="../data/meta.js"></script>
-  <script type="module" src="terrain.js?v=radius3-dropdown-2"></script>
+  <script type="module" src="terrain.js?v=sinr-picker-1"></script>
 </head>
 <body class="terrain-page">
   <a class="skip-to-map" href="#network-plan">Перейти к плану сети</a>
@@ -68,17 +68,38 @@
       </section>
 
       <section class="panel-section">
-        <details id="coverage-panel" class="coverage-panel">
+        <details id="coverage-panel" class="coverage-panel" data-layer="none">
           <summary class="coverage-summary">
-            <strong>Карта SINR</strong>
-            <span id="coverage-current">Без SINR</span>
+            <span class="coverage-title">Карта SINR</span>
+            <span class="coverage-selected">
+              <span class="coverage-dot" aria-hidden="true"></span>
+              <span id="coverage-current">Без карты</span>
+            </span>
+            <svg class="coverage-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </summary>
-          <div class="coverage-options" role="group" aria-label="Выбор карты SINR">
-            <button type="button" class="coverage-option" data-layer="" aria-pressed="true">Без SINR</button>
-            <button type="button" class="coverage-option" data-layer="b8" aria-pressed="false">LTE B8</button>
-            <button type="button" class="coverage-option" data-layer="b7" aria-pressed="false">LTE B7</button>
-            <button type="button" class="coverage-option" data-layer="n41" aria-pressed="false">NR n41</button>
-          </div>
+          <fieldset class="coverage-options" aria-label="Диапазон карты SINR">
+            <label class="coverage-option">
+              <input type="radio" name="coverage-layer" value="" checked disabled>
+              <span class="coverage-option-name">Без карты</span>
+            </label>
+            <label class="coverage-option">
+              <input type="radio" name="coverage-layer" value="b8" disabled>
+              <span class="coverage-option-name">LTE B8</span>
+              <small>900 МГц</small>
+            </label>
+            <label class="coverage-option">
+              <input type="radio" name="coverage-layer" value="b7" disabled>
+              <span class="coverage-option-name">LTE B7</span>
+              <small>2600 МГц</small>
+            </label>
+            <label class="coverage-option">
+              <input type="radio" name="coverage-layer" value="n41" disabled>
+              <span class="coverage-option-name">NR n41</span>
+              <small>2600 МГц</small>
+            </label>
+          </fieldset>
         </details>
       </section>
 
