@@ -253,7 +253,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   const project = terrainProjection(projection);
   const coveragePanel = $("coverage-panel");
   const coverageCurrent = $("coverage-current");
-  const coverageButtons = [...document.querySelectorAll(".coverage-option")];
+  const coverageRadios = [...document.querySelectorAll('input[name="coverage-layer"]')];
   let selectedTower = null;
   let selectedLayer = null;
   const showCoverage = createCoverage(texture, data, $("coverage-legend"), render);
@@ -467,10 +467,9 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   function selectBlock(tower, layer) {
     selectedTower = tower;
     selectedLayer = layer;
-    coverageCurrent.textContent = layer ? layer.name + (tower ? " · радиоблок" : "") : "Без SINR";
-    for (const button of coverageButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.layer === (layer?.key ?? "")));
-    }
+    coveragePanel.dataset.layer = layer?.key ?? "none";
+    coverageCurrent.textContent = layer ? layer.name + (tower ? " · радиоблок" : "") : "Без карты";
+    for (const radio of coverageRadios) radio.checked = radio.value === (layer?.key ?? "");
     updateLegend();
     void showCoverage(tower, layer, network.year);
   }
@@ -486,13 +485,21 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   $("reset-view").addEventListener("click", () => setView("angle"));
   $("zoom-in").addEventListener("click", () => zoom(1.3));
   $("zoom-out").addEventListener("click", () => zoom(1 / 1.3));
-  for (const button of coverageButtons) {
-    button.addEventListener("click", () => {
-      const layer = NETWORK_LAYERS.find(layer => layer.key === button.dataset.layer);
+  for (const radio of coverageRadios) {
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      const layer = NETWORK_LAYERS.find(layer => layer.key === radio.value);
       selectBlock(null, layer ?? null);
       coveragePanel.open = false;
+      coveragePanel.querySelector("summary").focus({ preventScroll: true });
     });
   }
+  coveragePanel.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !coveragePanel.open) return;
+    coveragePanel.open = false;
+    coveragePanel.querySelector("summary").focus({ preventScroll: true });
+    event.stopPropagation();
+  });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let hoverPoint = null;
@@ -567,7 +574,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   setView("angle");
   changeNetwork();
   for (const element of document.querySelectorAll(".terrain-page [disabled]")) element.disabled = false;
-  for (const button of coverageButtons) button.disabled = !gl;
+  for (const radio of coverageRadios) radio.disabled = !gl;
   message.hidden = true;
 
   renderer.domElement.addEventListener("webglcontextlost", () => {
