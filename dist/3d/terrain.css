@@ -524,10 +524,11 @@ body.terrain-page {
 @media (hover: hover) and (pointer: fine) {
   .coverage-option:hover:has(input:enabled) { background: var(--surface-strong); }
 }
-.coverage-summary:focus-visible, .coverage-option:focus-within {
+.coverage-summary:focus-visible, .coverage-option:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.coverage-option input:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .coverage-option, .coverage-chevron { transition: none; }
 }
