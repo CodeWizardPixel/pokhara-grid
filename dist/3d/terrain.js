@@ -490,6 +490,8 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
       if (!radio.checked) return;
       const layer = NETWORK_LAYERS.find(layer => layer.key === radio.value);
       selectBlock(null, layer ?? null);
+    });
+    radio.addEventListener("click", () => {
       coveragePanel.open = false;
       coveragePanel.querySelector("summary").focus({ preventScroll: true });
     });
