@@ -17,6 +17,34 @@ async function asset(path, format) {
   return response[format]();
 }
 
+const NETWORK_LAYERS = [
+  { key: "b8", name: "LTE B8", color: 0x1679a8, offset: [-0.075, 0] },
+  { key: "b7", name: "LTE B7", color: 0x8856bd, offset: [0.075, 0] },
+  { key: "n41", name: "NR n41", color: 0xe1a019, offset: [0, 0.075] },
+];
+
+function parseNetworkSites(csv) {
+  const [header, ...lines] = csv.trim().split(/\r?\n/);
+  const keys = header.split(",");
+  return lines.filter(Boolean).map(line => {
+    const values = Object.fromEntries(keys.map((key, index) => [key, line.split(",")[index]]));
+    const site = {
+      cell: Number(values.cell),
+      lat: Number(values.lat),
+      lon: Number(values.lon),
+      years: {},
+    };
+    for (const year of ["2026", "2031"]) {
+      site.years[year] = {
+        b8: values["b8_" + year] === "1",
+        b7: values["b7_" + year] === "1",
+        n41: values["n41_" + year] === "1",
+      };
+    }
+    return site;
+  });
+}
+
 function ringContains(ring, x, z) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -77,7 +105,7 @@ function createTerrain(data, elevations, texture) {
   return terrain;
 }
 
-function initialise(data, heights, texture) {
+function initialise(data, heights, texture, siteCsv, networkSummary) {
   const decoder = new DataView(heights);
   if (decoder.byteLength !== data.columns * data.rows * 2) throw new Error("Invalid elevation data");
   const elevations = new Int16Array(data.columns * data.rows);
@@ -138,6 +166,98 @@ function initialise(data, heights, texture) {
 
   const surfaceHeight = (x, z) => (elevationAt(x, z) - data.baseElevation) / 1000 * exaggeration;
 
+
+  // Position site markers using the numbered cells shared with IT_Lab3.
+  const networkSites = parseNetworkSites(siteCsv);
+  const networkIndex = new Map(networkSites.map(site => [site.cell, site]));
+  const network = { year: "2026", enabled: new Set(NETWORK_LAYERS.map(layer => layer.key)) };
+  const geometry = new THREE.SphereGeometry(.095, 10, 8);
+  const materials = Object.fromEntries(NETWORK_LAYERS.map(layer => [
+    layer.key, new THREE.MeshStandardMaterial({ color: layer.color, roughness: .48 }),
+  ]));
+  const siteMarkers = [];
+  const unmapped = [];
+  for (const site of networkSites) {
+    const cell = cells.get(site.cell);
+    if (!cell) { unmapped.push(site.cell); continue; }
+    const [x, z] = cell.center;
+    for (const layer of NETWORK_LAYERS) {
+      if (!site.years["2026"][layer.key] && !site.years["2031"][layer.key]) continue;
+      const mesh = new THREE.Mesh(geometry, materials[layer.key]);
+      mesh.position.set(x + layer.offset[0], surfaceHeight(x, z) + .13, z + layer.offset[1]);
+      mesh.userData.cell = cell;
+      scene.add(mesh);
+      siteMarkers.push({ mesh, site, x, z, layer });
+    }
+  }
+
+  function updateSiteMarkers() {
+    for (const item of siteMarkers) {
+      item.mesh.visible = network.enabled.has(item.layer.key) && item.site.years[network.year][item.layer.key];
+      item.mesh.position.y = surfaceHeight(item.x, item.z) + .13;
+    }
+  }
+
+  function updateNetworkPanel() {
+    const summary = networkSummary[network.year];
+    for (const layer of NETWORK_LAYERS) {
+      const expected = summary.by_layer.find(entry => entry.layer === layer.name)?.installations;
+      $("count-" + layer.key).textContent = number(expected ?? 0);
+    }
+    for (const year of ["2026", "2031"]) {
+      $("network-" + year).setAttribute("aria-pressed", year === network.year ? "true" : "false");
+    }
+    const visible = networkSites.filter(site =>
+      NETWORK_LAYERS.some(layer => network.enabled.has(layer.key) && site.years[network.year][layer.key])
+    ).length;
+    $("sites-visible").textContent = number(visible);
+    $("sites-total").textContent = number(summary.physical_sites);
+    $("network-capacity").textContent = number(summary.nominal_mbps / 1000, 2) + " Гбит/с";
+    $("network-traffic").textContent = number(summary.served_mbps / 1000, 2) + " Гбит/с";
+
+    const consistent = networkSites.filter(site =>
+      NETWORK_LAYERS.some(layer => site.years[network.year][layer.key])
+    ).length === summary.physical_sites && NETWORK_LAYERS.every(layer =>
+      networkSites.filter(site => site.years[network.year][layer.key]).length ===
+      summary.by_layer.find(entry => entry.layer === layer.name)?.installations
+    );
+    $("network-status").textContent = unmapped.length
+      ? "Не найдены ячейки для " + unmapped.length + " площадок."
+      : consistent
+        ? "Источник: IT_Lab3/part8/results. План предварительный."
+        : "Внимание: не совпадают координаты и сводные показатели.";
+
+    const station = selected && networkIndex.get(selected.id);
+    const stationAvailable = station && NETWORK_LAYERS.some(layer => station.years[network.year][layer.key]);
+    $("selected-station").hidden = !stationAvailable;
+    if (stationAvailable) {
+      $("station-layers").textContent = "Слои " + network.year + ": " +
+        NETWORK_LAYERS.filter(layer => station.years[network.year][layer.key]).map(layer => layer.name).join(", ");
+      $("station-coordinates").textContent =
+        number(station.lat, 5) + "° с. ш., " + number(station.lon, 5) + "° в. д.";
+    }
+  }
+
+  function changeNetwork() {
+    updateSiteMarkers();
+    updateNetworkPanel();
+    render();
+  }
+
+  for (const year of ["2026", "2031"]) {
+    $("network-" + year).addEventListener("click", () => {
+      network.year = year;
+      changeNetwork();
+    });
+  }
+  for (const layer of NETWORK_LAYERS) {
+    $("layer-" + layer.key).addEventListener("change", event => {
+      if (event.target.checked) network.enabled.add(layer.key);
+      else network.enabled.delete(layer.key);
+      changeNetwork();
+    });
+  }
+
   let renderPending = false;
   function render() {
     if (renderPending) return;
@@ -147,6 +267,9 @@ function initialise(data, heights, texture) {
 
   function drawFrame() {
     renderPending = false;
+    for (const item of siteMarkers) {
+      if (item.mesh.visible) item.mesh.scale.setScalar(1 / Math.sqrt(Math.max(1, camera.zoom)));
+    }
     renderer.render(scene, camera);
     $("north-arrow").style.transform = "rotate(" + (controls.getAzimuthalAngle() * 180 / Math.PI) + "deg)";
     if (!selected) return;
@@ -242,6 +365,7 @@ function initialise(data, heights, texture) {
         : "BCR и FAR уточнены по спутниковому снимку.";
     }
     drawSelection();
+    updateNetworkPanel();
     render();
   }
 
@@ -273,6 +397,7 @@ function initialise(data, heights, texture) {
     terrain.scale.y = exaggeration;
     $("height-value").textContent = "×" + number(exaggeration, 1);
     drawSelection();
+    updateSiteMarkers();
     render();
   });
   $("cell-search").addEventListener("submit", event => {
@@ -297,7 +422,11 @@ function initialise(data, heights, texture) {
     terrain.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObject(terrain, false)[0];
-    const cell = hit && atPoint(hit.point.x, hit.point.z);
+    const visibleMarkers = siteMarkers.filter(item => item.mesh.visible).map(item => item.mesh);
+    const stationHit = raycaster.intersectObjects(visibleMarkers, false)[0];
+    const cell = stationHit && (!hit || stationHit.distance <= hit.distance + .18)
+      ? stationHit.object.userData.cell
+      : hit && atPoint(hit.point.x, hit.point.z);
     select(cell?.id === selected?.id ? null : cell || null);
   });
 
@@ -306,6 +435,8 @@ function initialise(data, heights, texture) {
   terrain.scale.y = exaggeration;
   resize();
   setView("angle");
+  changeNetwork();
+  if (!gl) $("network-status").textContent = "Для отображения станций требуется WebGL.";
   $("grid-total").textContent = number(cells.size) + " ячеек";
   $("area-total").textContent = number(data.area, 2) + " км²";
   for (const element of document.querySelectorAll(".terrain-page [disabled]")) element.disabled = false;
@@ -318,12 +449,14 @@ function initialise(data, heights, texture) {
 }
 
 try {
-  const [data, heights, texture] = await Promise.all([
+  const [data, heights, texture, siteCsv, summary] = await Promise.all([
     asset("./data/terrain.json", "json"),
     asset("./data/heights.bin", "arrayBuffer"),
     new THREE.TextureLoader().loadAsync("./data/classes.png"),
+    asset("./data/sites.csv", "text"),
+    asset("./data/summary.json", "json"),
   ]);
-  initialise(data, heights, texture);
+  initialise(data, heights, texture, siteCsv, summary);
 } catch (error) {
   console.error(error);
   const fallback = document.createElement("img");
