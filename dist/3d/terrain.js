@@ -275,7 +275,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
 
 
   const networkSites = parseNetworkSites(siteCsv);
-  const network = { year: "2026", enabled: new Set(NETWORK_LAYERS.map(layer => layer.key)) };
+  const network = { year: "2026" };
   const mastGeometry = new THREE.CylinderGeometry(.018, .075, .57, 4);
   const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x8090a9 });
   const antennaGeometry = new THREE.BoxGeometry(.189, .117, .141);
@@ -320,7 +320,7 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     for (const tower of towers) {
       let level = 0;
       for (const { mesh, layer } of tower.antennas) {
-        mesh.visible = network.enabled.has(layer.key) && tower.site.years[network.year][layer.key];
+        mesh.visible = tower.site.years[network.year][layer.key];
         if (mesh.visible) mesh.position.y = .535 - .13 * level++;
       }
       tower.group.visible = level > 0;
@@ -334,7 +334,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     for (const layer of NETWORK_LAYERS) {
       const expected = summary.by_layer.find(entry => entry.layer === layer.name)?.installations;
       $("count-" + layer.key).textContent = number(expected ?? 0);
-      $("layer-" + layer.key).closest("label").classList.toggle("is-inactive", !network.enabled.has(layer.key));
     }
     for (const year of ["2026", "2031"]) {
       $("network-" + year).setAttribute("aria-pressed", year === network.year ? "true" : "false");
@@ -383,13 +382,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
   for (const year of ["2026", "2031"]) {
     $("network-" + year).addEventListener("click", () => {
       network.year = year;
-      changeNetwork();
-    });
-  }
-  for (const layer of NETWORK_LAYERS) {
-    $("layer-" + layer.key).addEventListener("change", event => {
-      if (event.target.checked) network.enabled.add(layer.key);
-      else network.enabled.delete(layer.key);
       changeNetwork();
     });
   }
@@ -459,7 +451,6 @@ function initialise(data, heights, texture, siteCsv, networkSummary, projection)
     bands.replaceChildren();
     if (gl && !selectedLayer) {
       for (const layer of NETWORK_LAYERS) {
-        if (!network.enabled.has(layer.key)) continue;
         const entry = document.createElement("span");
         const swatch = document.createElement("i");
         swatch.style.setProperty("--swatch", "#" + layer.color.toString(16).padStart(6, "0"));
